@@ -6,6 +6,8 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+- ✨ La ventana ahora tiene tres zonas: menú al costado, contenido y barra de estado.
+
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 
 - ✨ Primera ventana de Argos, con su ícono, el nombre y la versión.

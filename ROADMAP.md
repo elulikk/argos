@@ -5,6 +5,15 @@ PC real y tiene su entrada en `CHANGELOG.md`. No se empieza la siguiente con la 
 
 Las ideas sin versión asignada viven en [MEJORAS.md](MEJORAS.md).
 
+## Para el dueño
+
+Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
+
+- [ ] **0.1 · Chequeos en GitHub:** habilitar el permiso `workflow` en tu cuenta (`gh auth refresh -s workflow`) y subir
+  `.github/workflows/chequeos.yml`, que ya está escrito.
+
+---
+
 | Etapa | Versiones | ¿Cambia algo en la PC? | ¿Pide administrador? |
 |---|---|---|---|
 | 0 · Cimientos | 0.1 – 0.2 | No | No |
@@ -31,7 +40,7 @@ Las ideas sin versión asignada viven en [MEJORAS.md](MEJORAS.md).
 **Listo cuando:** doble clic en el ícono del escritorio y se abre Argos.
 
 ### 0.2 — Interfaz simple
-- [ ] Tres zonas: menú al costado, contenido y barra de estado.
+- [x] Tres zonas: menú al costado, contenido y barra de estado.
 - [ ] Pantallas: Inicio (vacía, con datos de muestra marcados como tales), Novedades y Acerca de.
 - [ ] **Acerca de**: nombre, versión, créditos, Tiniebla Studio.
 - [ ] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.

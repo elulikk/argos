@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import logo from "../arte/argos.svg";
-
-type Identidad = { nombre: string; version: string; estudio: string };
+import { BarraDeEstado } from "./BarraDeEstado";
+import { Menu } from "./Menu";
+import { PANTALLAS, type IdPantalla } from "./pantallas";
+import type { Identidad } from "./tipos";
 
 export function App() {
+  const [actual, setActual] = useState<IdPantalla>("inicio");
   const [identidad, setIdentidad] = useState<Identidad | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -14,15 +16,15 @@ export function App() {
       .catch((e: unknown) => setError(String(e)));
   }, []);
 
+  const { Contenido } = PANTALLAS[actual];
+
   return (
-    <main className="portada">
-      <img src={logo} alt="" width={168} height={168} />
-      <h1>Argos</h1>
-      {error ? (
-        <p role="alert">No se pudo hablar con el motor: {error}</p>
-      ) : (
-        <p>{identidad ? `Versión ${identidad.version} · ${identidad.estudio}` : "Abriendo…"}</p>
-      )}
-    </main>
+    <div className="marco">
+      <Menu actual={actual} alElegir={setActual} />
+      <main className="contenido">
+        <Contenido />
+      </main>
+      <BarraDeEstado identidad={identidad} error={error} />
+    </div>
   );
 }
