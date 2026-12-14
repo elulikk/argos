@@ -20,12 +20,13 @@ Las ideas sin versión asignada viven en [MEJORAS.md](MEJORAS.md).
 
 ### 0.1 — Una ventana que se abre
 - [x] Idea, roadmap y repo.
-- [ ] Instalar Rust (`rustup`, toolchain MSVC) y comprobar que compila.
-- [ ] Proyecto Tauri 2 + React + TypeScript con el workspace de Rust de `docs/arquitectura.md`.
-- [ ] Ventana con el nombre y la versión, sin nada más.
-- [ ] Ícono propio (`.ico`) y acceso directo en el escritorio.
-- [ ] Instancia única: abrirla de nuevo trae al frente la que ya está.
-- [ ] GitHub Actions: compilar, `cargo clippy`, `cargo test` y chequeo de tipos en cada push.
+- [x] Instalar Rust (`rustup`, toolchain MSVC) y comprobar que compila.
+- [x] Proyecto Tauri 2 + React + TypeScript con el workspace de Rust de `docs/arquitectura.md`.
+- [x] Ventana con el nombre y la versión, sin nada más.
+- [x] Ícono propio (`.ico`) y acceso directo en el escritorio.
+- [x] Instancia única: abrirla de nuevo trae al frente la que ya está.
+- [ ] GitHub Actions: compilar, `cargo clippy`, `cargo test` y chequeo de tipos en cada push. Escrito; falta que el dueño
+  habilite el permiso `workflow` en su cuenta para poder subirlo.
 
 **Listo cuando:** doble clic en el ícono del escritorio y se abre Argos.
 
@@ -35,6 +36,7 @@ Las ideas sin versión asignada viven en [MEJORAS.md](MEJORAS.md).
 - [ ] **Acerca de**: nombre, versión, créditos, Tiniebla Studio.
 - [ ] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.
 - [ ] Tema oscuro y claro. Sin amarillo: los avisos van en naranja.
+- [ ] Sumar `cargo audit` a los chequeos de GitHub.
 - [ ] El componente «ojo» con sus cuatro estados: bien, atención, mal, no se pudo saber.
 - [ ] Se maneja con teclado, y el estado nunca depende solo del color.
 

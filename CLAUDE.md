@@ -8,6 +8,15 @@ Prioridades, en orden: **no dañar la PC, decir la verdad, que se entienda, que 
 - Arquitectura en `docs/arquitectura.md`; reglas de seguridad en `docs/seguridad.md`.
 - No explorar todo el repo: leer lo necesario para la tarea.
 
+## Comandos
+- `cargo` vive en `%USERPROFILE%\.cargo\bin`; si no está en el PATH, agregarlo.
+- Dependencias de la ventana: `npm ci` en `app/`. Desarrollo: `npm run tauri dev` en `app/`.
+- Compilar: `npm run tauri build -- --no-bundle` en `app/` → `target/release/argos.exe`, que es el que abre el acceso directo.
+- Chequeos, los mismos que en GitHub: `npm run build` en `app/` (va primero), `cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
+- Ver la ventana: `tools/capturar.ps1 -Destino <png fuera del repo>` abre Argos, saca la captura y lo cierra.
+- La versión va solo en `Cargo.toml` de la raíz.
+
 ## Reglas que no se negocian
 - Un control que no se pudo leer devuelve `Desconocido` con su motivo. Nunca «Bien» por defecto.
 - Ningún cambio en el sistema sin guardar el estado anterior y sin una forma probada de deshacerlo.

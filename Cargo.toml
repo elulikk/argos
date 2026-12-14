@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = ["crates/argos-nucleo", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Tiniebla Studio"]
+repository = "https://github.com/elulikk/argos"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

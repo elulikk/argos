@@ -22,3 +22,4 @@ informes/
 .claude/settings.local.json
 .vscode/
 .idea/
+app/src-tauri/gen/

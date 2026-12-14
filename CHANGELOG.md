@@ -6,4 +6,9 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.1.0] — 2026-12-14 · Una ventana que se abre
+
+- ✨ Primera ventana de Argos, con su ícono, el nombre y la versión.
+- ✨ Si ya está abierto, volver a abrirlo trae al frente la ventana que ya estaba.
+- ✨ Acceso directo en el escritorio (`tools/crear-acceso.ps1`).
 - ✨ Idea, roadmap, plan de mejoras, arquitectura y modelo de seguridad del proyecto.

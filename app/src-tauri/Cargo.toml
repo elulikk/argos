@@ -1,0 +1,21 @@
+[package]
+name = "argos"
+description = "Argos: la ventana"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+argos-nucleo = { path = "../../crates/argos-nucleo" }
+log = "0.4"
+tauri = { version = "2", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+
+[lints]
+workspace = true

@@ -5,7 +5,7 @@
 Argos revisa que las protecciones de tu PC estén puestas, te explica en criollo qué falta, lo arregla con un botón
 (y lo deshace con otro) y planta señuelos que delatan a quien ande tocando lo que no debe.
 
-> **Estado: idea y plan.** Todavía no hay nada para instalar. El primer paso es la versión 0.1 del [roadmap](ROADMAP.md).
+> **Estado: recién empieza.** La 0.1 abre una ventana y todavía no revisa nada. Lo que sigue está en el [roadmap](ROADMAP.md).
 
 ## Qué va a hacer
 
@@ -31,6 +31,19 @@ Todo corre en tu PC. No usa inteligencia artificial, no pide cuenta y no manda t
 | [docs/arquitectura.md](docs/arquitectura.md) | Lenguajes, piezas y cómo se hablan |
 | [docs/seguridad.md](docs/seguridad.md) | De qué protege, de qué no, y cómo se protege Argos a sí mismo |
 | [CHANGELOG.md](CHANGELOG.md) | Novedades |
+
+## Compilarlo
+
+Hace falta Windows 11, [Rust](https://rustup.rs), Node 24 y las herramientas de C++ de Visual Studio.
+
+```powershell
+cd app
+npm ci
+npm run tauri build -- --no-bundle
+```
+
+Queda en `target\release\argos.exe`. `tools\crear-acceso.ps1` pone el acceso directo en el escritorio, y
+`npm run tauri dev` (en `app`) lo abre recargando los cambios al guardar.
 
 ## Tecnología
 
