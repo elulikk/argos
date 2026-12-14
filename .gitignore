@@ -1,0 +1,24 @@
+# Compilación
+target/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Claves y secretos: nunca al repo
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Datos locales
+*.log
+*.db
+*.sqlite
+informes/
+
+# Herramientas
+.claude/worktrees/
+.claude/settings.local.json
+.vscode/
+.idea/
