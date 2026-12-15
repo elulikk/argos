@@ -84,6 +84,7 @@ body {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -194,4 +195,40 @@ body {
 
 .nombre-control {
   font-weight: 600;
+}
+
+/* Acerca de */
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 36rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+}
+
+.ficha-nombre {
+  margin: 0 0 0.25rem;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.subtitulo {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.estudio {
+  color: var(--acento);
+}
+
+.piezas {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.75;
 }

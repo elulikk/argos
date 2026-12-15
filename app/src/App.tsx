@@ -22,7 +22,7 @@ export function App() {
     <div className="marco">
       <Menu actual={actual} alElegir={setActual} />
       <main className="contenido">
-        <Contenido />
+        <Contenido identidad={identidad} />
       </main>
       <BarraDeEstado identidad={identidad} error={error} />
     </div>

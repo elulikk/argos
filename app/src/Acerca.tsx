@@ -1,0 +1,45 @@
+import logo from "../arte/argos.svg";
+import type { PropsDePantalla } from "./tipos";
+
+/** Con qué está hecho Argos. Solo piezas que de verdad usa. */
+const PIEZAS: { nombre: string; para: string }[] = [
+  { nombre: "Rust", para: "el motor" },
+  { nombre: "Tauri 2", para: "el puente entre el motor y la ventana" },
+  { nombre: "React y TypeScript", para: "la ventana" },
+];
+
+export function Acerca({ identidad }: PropsDePantalla) {
+  return (
+    <>
+      <h1>Acerca de</h1>
+
+      <section className="ficha" aria-label="Qué es Argos">
+        <img src={logo} alt="" width={72} height={72} />
+        <div>
+          <p className="ficha-nombre">{identidad?.nombre ?? "Argos"}</p>
+          <p className="suave">{identidad ? `Versión ${identidad.version}` : "Versión: preguntando al motor…"}</p>
+          <p className="suave">Programa de seguridad para Windows 11.</p>
+        </div>
+      </section>
+
+      <h2 className="subtitulo">Créditos</h2>
+      <p className="suave">
+        Hecho por <strong className="estudio">{identidad?.estudio ?? "Tiniebla Studio"}</strong>, en San Martín de los
+        Andes, Argentina.
+      </p>
+      <ul className="piezas">
+        {PIEZAS.map(({ nombre, para }) => (
+          <li key={nombre}>
+            <strong>{nombre}</strong> <span className="suave">para {para}.</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="subtitulo">Tu privacidad</h2>
+      <p className="suave">
+        Argos no manda datos de tu PC a ningún lado: sin telemetría y sin servicios de inteligencia artificial. Lo que
+        revisa queda en tu PC.
+      </p>
+    </>
+  );
+}
