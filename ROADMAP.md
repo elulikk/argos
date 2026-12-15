@@ -46,7 +46,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 - [x] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.
 - [x] Tema oscuro y claro. Sin amarillo: los avisos van en naranja.
 - [ ] Sumar `cargo audit` a los chequeos de GitHub.
-- [ ] El componente «ojo» con sus cuatro estados: bien, atención, mal, no se pudo saber.
+- [x] El componente «ojo» con sus cuatro estados: bien, atención, mal, no se pudo saber.
 - [ ] Se maneja con teclado, y el estado nunca depende solo del color.
 
 **Listo cuando:** se recorre toda la app sin que nada parezca a medio hacer.

@@ -186,7 +186,7 @@ body {
 
 .control {
   display: grid;
-  grid-template-columns: 7.5rem 10rem minmax(0, 1fr);
+  grid-template-columns: 11.5rem 10rem minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
@@ -200,20 +200,41 @@ body {
 .control.mal { --color-estado: var(--mal); }
 .control.desconocido { --color-estado: var(--desconocido); }
 
-.estado-control {
+/* El «ojo»: dibujo, marca y texto. El estado nunca depende solo del color. */
+.ojo {
   display: flex;
   align-items: center;
   gap: 0.375rem;
   color: var(--color-estado);
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.estado-control svg {
+.ojo.bien { --color-estado: var(--bien); }
+.ojo.atencion { --color-estado: var(--atencion); }
+.ojo.mal { --color-estado: var(--mal); }
+.ojo.desconocido { --color-estado: var(--desconocido); }
+
+.ojo svg {
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.ojo-dibujo { stroke-width: 1.75; }
+.ojo-marca { stroke-width: 2.75; }
+
+.ojo.bien .ojo-dibujo circle { fill: currentColor; }
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .nombre-control {
