@@ -9,6 +9,11 @@ fn identidad() -> Identidad {
     argos_nucleo::identidad()
 }
 
+#[tauri::command]
+fn novedades() -> Vec<argos_nucleo::novedades::Version> {
+    argos_nucleo::novedades::novedades()
+}
+
 /// Trae al frente la ventana que ya está abierta.
 fn mostrar_ventana(app: &AppHandle) {
     let Some(ventana) = app.get_webview_window("main") else {
@@ -39,7 +44,7 @@ fn main() {
                 .level(log::LevelFilter::Info)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![identidad])
+        .invoke_handler(tauri::generate_handler![identidad, novedades])
         .setup(|_app| {
             log::info!("Argos {} abierto", argos_nucleo::identidad().version);
             Ok(())

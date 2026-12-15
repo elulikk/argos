@@ -232,3 +232,75 @@ body {
   padding-left: 1.25rem;
   line-height: 1.75;
 }
+
+/* Novedades */
+.version {
+  max-width: 44rem;
+  margin-top: 1.75rem;
+}
+
+.version h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.version h2 .suave {
+  font-weight: 400;
+}
+
+.fecha {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.cambios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.cambios li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+  line-height: 1.5;
+}
+
+.tipo-cambio {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tipo-cambio.nuevo { color: var(--acento); }
+.tipo-cambio.arreglo { color: #3fb950; }
+.tipo-cambio.quitado { color: #f0883e; }
+
+.tipo-cambio svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cambios code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: var(--borde);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.875em;
+}

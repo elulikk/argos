@@ -2,6 +2,8 @@
 
 use serde::Serialize;
 
+pub mod novedades;
+
 /// Quién es esta app. La ventana lo pide al motor para no escribir la versión en dos lados.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Identidad {

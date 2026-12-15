@@ -43,7 +43,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 - [x] Tres zonas: menú al costado, contenido y barra de estado.
 - [x] Pantalla Inicio, vacía, con datos de muestra marcados como tales.
 - [x] **Acerca de**: nombre, versión, créditos, Tiniebla Studio.
-- [ ] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.
+- [x] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.
 - [ ] Tema oscuro y claro. Sin amarillo: los avisos van en naranja.
 - [ ] Sumar `cargo audit` a los chequeos de GitHub.
 - [ ] El componente «ojo» con sus cuatro estados: bien, atención, mal, no se pudo saber.
