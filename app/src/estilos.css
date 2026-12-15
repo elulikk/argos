@@ -7,9 +7,32 @@
   --texto-suave: #9aa7b4;
   --acento: #2fd4b5;
   --acento-fondo: #17323a;
+  /* Colores de estado. Sin amarillo: la atención va en naranja. */
+  --bien: #3fb950;
+  --atencion: #f0883e;
+  --mal: #f85149;
+  --desconocido: #8b949e;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   background: var(--fondo);
   color: var(--texto);
+}
+
+/* Tema claro: sigue al de Windows */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fondo: #f5f7f9;
+    --panel: #ffffff;
+    --borde: #d9e0e7;
+    --texto: #1b232c;
+    --texto-suave: #55626f;
+    --acento: #0b7f6c;
+    --acento-fondo: #d6f1eb;
+    --bien: #1a7f37;
+    --atencion: #b84a00;
+    --mal: #c9252d;
+    --desconocido: #66707a;
+  }
 }
 
 body {
@@ -172,10 +195,10 @@ body {
   border-left: 3px solid var(--color-estado);
 }
 
-.control.bien { --color-estado: #3fb950; }
-.control.atencion { --color-estado: #f0883e; }
-.control.mal { --color-estado: #f85149; }
-.control.desconocido { --color-estado: #8b949e; }
+.control.bien { --color-estado: var(--bien); }
+.control.atencion { --color-estado: var(--atencion); }
+.control.mal { --color-estado: var(--mal); }
+.control.desconocido { --color-estado: var(--desconocido); }
 
 .estado-control {
   display: flex;
@@ -285,8 +308,8 @@ body {
 }
 
 .tipo-cambio.nuevo { color: var(--acento); }
-.tipo-cambio.arreglo { color: #3fb950; }
-.tipo-cambio.quitado { color: #f0883e; }
+.tipo-cambio.arreglo { color: var(--bien); }
+.tipo-cambio.quitado { color: var(--atencion); }
 
 .tipo-cambio svg {
   flex: none;

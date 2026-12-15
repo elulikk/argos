@@ -10,6 +10,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 - ✨ Inicio muestra cómo se van a ver los controles, con datos de muestra marcados como tales.
 - ✨ Pantalla «Acerca de»: nombre, versión, créditos de Tiniebla Studio y qué hace Argos con tus datos.
 - ✨ Pantalla «Novedades»: qué cambió en cada versión, sacado del registro de cambios del proyecto.
+- ✨ Tema claro y oscuro: Argos sigue el que tengas elegido en Windows. Los avisos van en naranja, nunca en amarillo.
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 
