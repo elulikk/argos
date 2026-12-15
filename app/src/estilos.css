@@ -122,3 +122,76 @@ body {
   color: var(--texto-suave);
   font-size: 0.8125rem;
 }
+
+/* Inicio: datos de muestra, marcados como tales */
+.muestra {
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px dashed var(--borde);
+  border-radius: 0.75rem;
+}
+
+.muestra h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.etiqueta-muestra {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--borde);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.controles {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 7.5rem 10rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+  border-left: 3px solid var(--color-estado);
+}
+
+.control.bien { --color-estado: #3fb950; }
+.control.atencion { --color-estado: #f0883e; }
+.control.mal { --color-estado: #f85149; }
+.control.desconocido { --color-estado: #8b949e; }
+
+.estado-control {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-estado);
+  font-weight: 600;
+}
+
+.estado-control svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nombre-control {
+  font-weight: 600;
+}

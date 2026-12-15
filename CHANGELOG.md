@@ -7,6 +7,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 ## [Sin publicar]
 
 - ✨ La ventana ahora tiene tres zonas: menú al costado, contenido y barra de estado.
+- ✨ Inicio muestra cómo se van a ver los controles, con datos de muestra marcados como tales.
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 
