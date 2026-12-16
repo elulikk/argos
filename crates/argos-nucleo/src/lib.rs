@@ -2,7 +2,20 @@
 
 use serde::Serialize;
 
+pub mod antivirus;
 pub mod novedades;
+
+/// Cómo está algo que Argos revisa. Coincide con los cuatro estados del «ojo».
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Estado {
+    Bien,
+    Atencion,
+    Mal,
+    /// No se pudo leer. Nunca se muestra como «Bien».
+    Desconocido {
+        motivo: String,
+    },
+}
 
 /// Quién es esta app. La ventana lo pide al motor para no escribir la versión en dos lados.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

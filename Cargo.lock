@@ -75,6 +75,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "argos-windows"
+version = "0.1.0"
+dependencies = [
+ "argos-nucleo",
+ "log",
+ "windows",
+]
+
+[[package]]
 name = "async-broadcast"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

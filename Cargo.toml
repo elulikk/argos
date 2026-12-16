@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/argos-nucleo", "app/src-tauri"]
+members = ["crates/argos-nucleo", "crates/argos-windows", "app/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

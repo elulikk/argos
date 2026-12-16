@@ -1,0 +1,161 @@
+//! Le pregunta al Centro de seguridad de Windows por los antivirus registrados (cualquiera, no solo Defender).
+//!
+//! Fuentes: `WscGetSecurityProviderHealth` para la salud general y la lista de productos de `wscapi`
+//! (`WSCProductList`) para saber cuál es, si está prendido y si tiene las definiciones al día. No pide administrador.
+
+use argos_nucleo::antivirus::Lectura;
+
+/// Lee el estado del antivirus. Si algo falla, devuelve el motivo, para mostrarlo como «Desconocido».
+#[cfg(windows)]
+pub fn leer() -> Result<Lectura, String> {
+    imp::leer()
+}
+
+/// Fuera de Windows no hay Centro de seguridad.
+#[cfg(not(windows))]
+pub fn leer() -> Result<Lectura, String> {
+    Err("El Centro de seguridad solo existe en Windows.".to_owned())
+}
+
+#[cfg(windows)]
+mod imp {
+    use argos_nucleo::antivirus::{Funcionamiento, Lectura, Producto, SaludGeneral};
+    use windows::Win32::Foundation::RPC_E_CHANGED_MODE;
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
+        COINIT_MULTITHREADED,
+    };
+    use windows::Win32::System::SecurityCenter::{
+        IWSCProductList, WSCProductList, WscGetSecurityProviderHealth,
+        WSC_SECURITY_PRODUCT_OUT_OF_DATE, WSC_SECURITY_PRODUCT_STATE_EXPIRED,
+        WSC_SECURITY_PRODUCT_STATE_OFF, WSC_SECURITY_PRODUCT_STATE_ON,
+        WSC_SECURITY_PRODUCT_STATE_SNOOZED, WSC_SECURITY_PRODUCT_UP_TO_DATE,
+        WSC_SECURITY_PROVIDER_ANTIVIRUS, WSC_SECURITY_PROVIDER_HEALTH,
+        WSC_SECURITY_PROVIDER_HEALTH_GOOD, WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED,
+        WSC_SECURITY_PROVIDER_HEALTH_POOR, WSC_SECURITY_PROVIDER_HEALTH_SNOOZE,
+    };
+
+    /// Mantiene COM iniciado en este hilo mientras se lee, y lo cierra solo si lo abrió.
+    struct Com {
+        cerrar: bool,
+    }
+
+    impl Com {
+        fn iniciar() -> Result<Self, String> {
+            // SAFETY: no se pasa puntero reservado; la llamada solo configura COM para el hilo actual.
+            let hr = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+            if hr == RPC_E_CHANGED_MODE {
+                // El hilo ya tenía COM en otro modo: se usa ese y no se cierra.
+                return Ok(Self { cerrar: false });
+            }
+            hr.ok()
+                .map(|()| Self { cerrar: true })
+                .map_err(|e| format!("No se pudo iniciar COM: {e}"))
+        }
+    }
+
+    impl Drop for Com {
+        fn drop(&mut self) {
+            if self.cerrar {
+                // SAFETY: equilibra el `CoInitializeEx` exitoso de `iniciar`, en el mismo hilo.
+                unsafe { CoUninitialize() };
+            }
+        }
+    }
+
+    pub(super) fn leer() -> Result<Lectura, String> {
+        let salud = salud_general()?;
+        let _com = Com::iniciar()?;
+        let productos = productos()?;
+        Ok(Lectura { salud, productos })
+    }
+
+    fn salud_general() -> Result<SaludGeneral, String> {
+        let mut salud = WSC_SECURITY_PROVIDER_HEALTH::default();
+        // SAFETY: `salud` es una variable local válida durante toda la llamada.
+        unsafe {
+            WscGetSecurityProviderHealth(WSC_SECURITY_PROVIDER_ANTIVIRUS.0 as u32, &mut salud)
+        }
+        .map_err(|e| format!("El Centro de seguridad no contestó: {e}"))?;
+        Ok(match salud {
+            WSC_SECURITY_PROVIDER_HEALTH_GOOD => SaludGeneral::Buena,
+            WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED => SaludGeneral::NoVigilada,
+            WSC_SECURITY_PROVIDER_HEALTH_POOR => SaludGeneral::Mala,
+            WSC_SECURITY_PROVIDER_HEALTH_SNOOZE => SaludGeneral::Pospuesta,
+            otra => SaludGeneral::Otra(otra.0),
+        })
+    }
+
+    fn productos() -> Result<Vec<Producto>, String> {
+        // SAFETY: COM está iniciado en este hilo (ver `Com`); el CLSID es el de la lista de productos de wscapi.
+        let lista: IWSCProductList =
+            unsafe { CoCreateInstance(&WSCProductList, None, CLSCTX_INPROC_SERVER) }
+                .map_err(|e| format!("No se pudo abrir la lista de antivirus: {e}"))?;
+        // SAFETY: `lista` es una interfaz válida recién creada.
+        unsafe { lista.Initialize(WSC_SECURITY_PROVIDER_ANTIVIRUS) }
+            .map_err(|e| format!("No se pudo cargar la lista de antivirus: {e}"))?;
+        // SAFETY: `lista` ya está inicializada.
+        let cantidad = unsafe { lista.Count() }
+            .map_err(|e| format!("No se pudo contar los antivirus: {e}"))?;
+        let cantidad = u32::try_from(cantidad).map_err(|_| {
+            format!("Windows informó una cantidad inválida de antivirus: {cantidad}")
+        })?;
+
+        let mut productos = Vec::new();
+        for i in 0..cantidad {
+            // SAFETY: `i` está entre 0 y la cantidad que informó la misma lista.
+            let item = unsafe { lista.get_Item(i) }
+                .map_err(|e| format!("No se pudo leer el antivirus {i}: {e}"))?;
+            // SAFETY: `item` es una interfaz válida devuelta por la lista.
+            let nombre = unsafe { item.ProductName() }
+                .map(|n| n.to_string())
+                .unwrap_or_else(|e| {
+                    log::warn!("antivirus {i}: sin nombre ({e})");
+                    "Antivirus sin nombre".to_owned()
+                });
+            // SAFETY: `item` sigue siendo válida.
+            let funcionamiento = match unsafe { item.ProductState() } {
+                Ok(WSC_SECURITY_PRODUCT_STATE_ON) => Funcionamiento::Prendido,
+                Ok(WSC_SECURITY_PRODUCT_STATE_OFF) => Funcionamiento::Apagado,
+                Ok(WSC_SECURITY_PRODUCT_STATE_SNOOZED) => Funcionamiento::Pospuesto,
+                Ok(WSC_SECURITY_PRODUCT_STATE_EXPIRED) => Funcionamiento::Vencido,
+                Ok(otro) => Funcionamiento::Otro(otro.0),
+                Err(e) => return Err(format!("No se pudo saber si {nombre} está prendido: {e}")),
+            };
+            // SAFETY: `item` sigue siendo válida.
+            let firmas_al_dia = match unsafe { item.SignatureStatus() } {
+                Ok(WSC_SECURITY_PRODUCT_UP_TO_DATE) => Some(true),
+                Ok(WSC_SECURITY_PRODUCT_OUT_OF_DATE) => Some(false),
+                Ok(otro) => {
+                    log::warn!("{nombre}: estado de definiciones desconocido ({})", otro.0);
+                    None
+                }
+                Err(e) => {
+                    log::warn!("{nombre}: no se pudo leer el estado de definiciones ({e})");
+                    None
+                }
+            };
+            productos.push(Producto {
+                nombre,
+                funcionamiento,
+                firmas_al_dia,
+            });
+        }
+        Ok(productos)
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use argos_nucleo::antivirus::evaluar;
+
+    /// Pregunta de verdad al Centro de seguridad (solo lectura). En equipos sin él, como Windows Server,
+    /// tiene que volver un motivo, no romperse.
+    #[test]
+    fn leer_no_se_rompe_y_siempre_da_una_respuesta() {
+        let lectura = super::leer();
+        let evaluacion = evaluar(lectura.as_ref().map_err(String::as_str));
+        println!("estado leído: {:?}", evaluacion.estado);
+        assert!(!evaluacion.resumen.is_empty());
+    }
+}
