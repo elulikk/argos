@@ -4,7 +4,19 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) en español.
 
 La app lee este archivo para mostrar la pantalla «Novedades».
 
-## [Sin publicar]
+## [0.4.0] — 2026-12-16 · Actualizaciones propias
+
+- 🐛 En un Windows sin Centro de seguridad (como Windows Server) Argos abre igual y el antivirus dice «no se pudo saber», en vez de no arrancar.
+- ✨ Argos es código abierto con licencia MIT. Lo dice «Acerca de».
+- ✨ Argos se actualiza solo: se fija al abrir y cada 3 horas, baja la versión nueva aparte mientras lo usás, verifica su firma y recién ahí aparece «Actualizar Argos», con las novedades. Si algo falla, queda la versión que tenías. En «Acerca de» ves cómo está y podés buscar en el momento.
+- ✨ Instalador `Setup.exe` con la marca de Tiniebla Studio. Se instala para tu usuario, sin pedir administrador.
+- ✨ Salida de emergencia `ACTUALIZAR_ARGOS.bat`, en la carpeta de Argos, por si un día no abre.
+
+## [0.3.0] — 2026-12-15 · El primer ojo: antivirus
+
+- ✨ Primer control real: Argos le pregunta al Centro de seguridad de Windows si tenés un antivirus activo y al día (vale cualquiera, no solo Defender). Lo revisa al abrir, y con «Revisar ahora» cuando quieras; muestra la hora de la última revisión y el detalle técnico a un clic.
+
+## [0.2.0] — 2026-12-15 · Interfaz simple
 
 - ✨ La ventana ahora tiene tres zonas: menú al costado, contenido y barra de estado.
 - ✨ Inicio muestra cómo se van a ver los controles, con datos de muestra marcados como tales.
@@ -13,12 +25,6 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 - ✨ Tema claro y oscuro: Argos sigue el que tengas elegido en Windows. Los avisos van en naranja, nunca en amarillo.
 - ✨ El «ojo» de cada control: abierto si está bien, entornado si pide atención, cerrado si está mal y con la pupila en duda si no se pudo saber. Siempre con dibujo, marca y texto, no solo color.
 - ✨ Argos se maneja con el teclado: «Saltar al contenido», flechas para recorrer el menú, el foco sigue a la pantalla que abrís y el motivo de «no se pudo saber» se lee al enfocar el ojo. Está explicado en «Acerca de», y en el modo de alto contraste de Windows la opción elegida se marca con un borde.
-- ✨ Primer control real: Argos le pregunta al Centro de seguridad de Windows si tenés un antivirus activo y al día (vale cualquiera, no solo Defender). Lo revisa al abrir, y con «Revisar ahora» cuando quieras; muestra la hora de la última revisión y el detalle técnico a un clic.
-- 🐛 En un Windows sin Centro de seguridad (como Windows Server) Argos abre igual y el antivirus dice «no se pudo saber», en vez de no arrancar.
-- ✨ Argos es código abierto con licencia MIT. Lo dice «Acerca de».
-- ✨ Argos se actualiza solo: se fija al abrir y cada 3 horas, baja la versión nueva aparte mientras lo usás, verifica su firma y recién ahí aparece «Actualizar Argos», con las novedades. Si algo falla, queda la versión que tenías. En «Acerca de» ves cómo está y podés buscar en el momento.
-- ✨ Instalador `Setup.exe` con la marca de Tiniebla Studio. Se instala para tu usuario, sin pedir administrador.
-- ✨ Salida de emergencia `ACTUALIZAR_ARGOS.bat`, en la carpeta de Argos, por si un día no abre.
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 
