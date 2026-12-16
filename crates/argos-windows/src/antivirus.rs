@@ -20,19 +20,23 @@ pub fn leer() -> Result<Lectura, String> {
 #[cfg(windows)]
 mod imp {
     use argos_nucleo::antivirus::{Funcionamiento, Lectura, Producto, SaludGeneral};
-    use windows::Win32::Foundation::RPC_E_CHANGED_MODE;
+    use windows::core::{s, w, HRESULT};
+    use windows::Win32::Foundation::{FreeLibrary, HMODULE, RPC_E_CHANGED_MODE};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
         COINIT_MULTITHREADED,
     };
+    use windows::Win32::System::LibraryLoader::{
+        GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32,
+    };
     use windows::Win32::System::SecurityCenter::{
-        IWSCProductList, WSCProductList, WscGetSecurityProviderHealth,
-        WSC_SECURITY_PRODUCT_OUT_OF_DATE, WSC_SECURITY_PRODUCT_STATE_EXPIRED,
-        WSC_SECURITY_PRODUCT_STATE_OFF, WSC_SECURITY_PRODUCT_STATE_ON,
-        WSC_SECURITY_PRODUCT_STATE_SNOOZED, WSC_SECURITY_PRODUCT_UP_TO_DATE,
-        WSC_SECURITY_PROVIDER_ANTIVIRUS, WSC_SECURITY_PROVIDER_HEALTH,
-        WSC_SECURITY_PROVIDER_HEALTH_GOOD, WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED,
-        WSC_SECURITY_PROVIDER_HEALTH_POOR, WSC_SECURITY_PROVIDER_HEALTH_SNOOZE,
+        IWSCProductList, WSCProductList, WSC_SECURITY_PRODUCT_OUT_OF_DATE,
+        WSC_SECURITY_PRODUCT_STATE_EXPIRED, WSC_SECURITY_PRODUCT_STATE_OFF,
+        WSC_SECURITY_PRODUCT_STATE_ON, WSC_SECURITY_PRODUCT_STATE_SNOOZED,
+        WSC_SECURITY_PRODUCT_UP_TO_DATE, WSC_SECURITY_PROVIDER_ANTIVIRUS,
+        WSC_SECURITY_PROVIDER_HEALTH, WSC_SECURITY_PROVIDER_HEALTH_GOOD,
+        WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED, WSC_SECURITY_PROVIDER_HEALTH_POOR,
+        WSC_SECURITY_PROVIDER_HEALTH_SNOOZE,
     };
 
     /// Mantiene COM iniciado en este hilo mientras se lee, y lo cierra solo si lo abrió.
@@ -70,13 +74,50 @@ mod imp {
         Ok(Lectura { salud, productos })
     }
 
-    fn salud_general() -> Result<SaludGeneral, String> {
-        let mut salud = WSC_SECURITY_PROVIDER_HEALTH::default();
-        // SAFETY: `salud` es una variable local válida durante toda la llamada.
-        unsafe {
-            WscGetSecurityProviderHealth(WSC_SECURITY_PROVIDER_ANTIVIRUS.0 as u32, &mut salud)
+    /// Firma de `WscGetSecurityProviderHealth`, según la documentación de Windows.
+    type WscGetSecurityProviderHealth =
+        unsafe extern "system" fn(u32, *mut WSC_SECURITY_PROVIDER_HEALTH) -> HRESULT;
+
+    /// Libera `wscapi.dll` al terminar.
+    struct Biblioteca(HMODULE);
+
+    impl Drop for Biblioteca {
+        fn drop(&mut self) {
+            // SAFETY: el módulo lo cargó `LoadLibraryExW` y no se usa después de esto.
+            if let Err(e) = unsafe { FreeLibrary(self.0) } {
+                log::warn!("No se pudo liberar wscapi.dll: {e}");
+            }
         }
-        .map_err(|e| format!("El Centro de seguridad no contestó: {e}"))?;
+    }
+
+    /// `wscapi.dll` se carga a mano y no al abrir Argos: hay Windows sin Centro de seguridad
+    /// (Windows Server, por ejemplo) y ahí Argos tiene que abrir igual y decir «no se pudo saber».
+    fn salud_general() -> Result<SaludGeneral, String> {
+        // SAFETY: nombre constante terminado en cero; se busca solo en System32.
+        let modulo =
+            unsafe { LoadLibraryExW(w!("wscapi.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) }
+                .map_err(|e| {
+                    format!("Esta PC no tiene el Centro de seguridad de Windows (wscapi.dll): {e}")
+                })?;
+        let biblioteca = Biblioteca(modulo);
+        // SAFETY: el módulo es válido mientras viva `biblioteca`; el nombre es constante.
+        let direccion = unsafe { GetProcAddress(biblioteca.0, s!("WscGetSecurityProviderHealth")) }
+            .ok_or_else(|| {
+                "El Centro de seguridad de esta PC no tiene WscGetSecurityProviderHealth."
+                    .to_owned()
+            })?;
+        // SAFETY: es la función exportada con ese nombre, y su firma es la documentada arriba.
+        let consultar = unsafe {
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, WscGetSecurityProviderHealth>(
+                direccion,
+            )
+        };
+        let mut salud = WSC_SECURITY_PROVIDER_HEALTH::default();
+        // SAFETY: `salud` es una variable local válida y el módulo sigue cargado durante la llamada.
+        unsafe { consultar(WSC_SECURITY_PROVIDER_ANTIVIRUS.0 as u32, &mut salud) }
+            .ok()
+            .map_err(|e| format!("El Centro de seguridad no contestó: {e}"))?;
+        drop(biblioteca);
         Ok(match salud {
             WSC_SECURITY_PROVIDER_HEALTH_GOOD => SaludGeneral::Buena,
             WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED => SaludGeneral::NoVigilada,
