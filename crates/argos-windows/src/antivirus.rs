@@ -147,15 +147,16 @@ mod imp {
 
 #[cfg(test)]
 mod pruebas {
-    use argos_nucleo::antivirus::evaluar;
+    use argos_nucleo::antivirus::Antivirus;
+    use argos_nucleo::control::revisar;
 
     /// Pregunta de verdad al Centro de seguridad (solo lectura). En equipos sin él, como Windows Server,
     /// tiene que volver un motivo, no romperse.
     #[test]
     fn leer_no_se_rompe_y_siempre_da_una_respuesta() {
-        let lectura = super::leer();
-        let evaluacion = evaluar(lectura.as_ref().map_err(String::as_str));
-        println!("estado leído: {:?}", evaluacion.estado);
-        assert!(!evaluacion.resumen.is_empty());
+        let control = Antivirus::new(super::leer);
+        let revision = revisar(&control, std::time::SystemTime::now());
+        println!("estado leído: {:?}", revision.estado);
+        assert!(!revision.explicacion.is_empty());
     }
 }

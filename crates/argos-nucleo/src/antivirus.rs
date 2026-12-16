@@ -4,6 +4,7 @@
 
 use serde::Serialize;
 
+use crate::control::{Control, Dato, Resultado};
 use crate::Estado;
 
 /// Salud general del antivirus según el Centro de seguridad.
@@ -48,24 +49,101 @@ pub struct Lectura {
     pub productos: Vec<Producto>,
 }
 
-/// La respuesta, lista para mostrar.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Evaluacion {
-    pub estado: Estado,
-    pub resumen: String,
+/// El control «antivirus». Recibe con qué leer, así se prueba con respuestas simuladas;
+/// la lectura real la da `argos-windows`.
+pub struct Antivirus<L> {
+    leer: L,
+}
+
+impl<L> Antivirus<L>
+where
+    L: Fn() -> Result<Lectura, String> + Send + Sync,
+{
+    pub const fn new(leer: L) -> Self {
+        Self { leer }
+    }
+}
+
+impl<L> Control for Antivirus<L>
+where
+    L: Fn() -> Result<Lectura, String> + Send + Sync,
+{
+    fn id(&self) -> &'static str {
+        "antivirus"
+    }
+
+    fn nombre(&self) -> &'static str {
+        "Antivirus"
+    }
+
+    fn revisar(&self) -> Resultado {
+        let lectura = (self.leer)();
+        evaluar(lectura.as_ref().map_err(String::as_str))
+    }
 }
 
 /// Interpreta la lectura. Si no se pudo leer, el estado es `Desconocido` con su motivo.
-pub fn evaluar(lectura: Result<&Lectura, &str>) -> Evaluacion {
+pub fn evaluar(lectura: Result<&Lectura, &str>) -> Resultado {
+    let (estado, explicacion) = interpretar(lectura);
+    Resultado {
+        estado,
+        explicacion,
+        detalle: detalle(lectura.ok()),
+    }
+}
+
+/// Los datos técnicos de lo que se leyó.
+fn detalle(lectura: Option<&Lectura>) -> Vec<Dato> {
+    let mut datos = vec![Dato::new(
+        "Fuente",
+        "Centro de seguridad de Windows (WscGetSecurityProviderHealth y WSCProductList)",
+    )];
+    let Some(lectura) = lectura else {
+        return datos;
+    };
+    let salud = match lectura.salud {
+        SaludGeneral::Buena => "Buena".to_owned(),
+        SaludGeneral::NoVigilada => "No vigilada".to_owned(),
+        SaludGeneral::Mala => "Mala".to_owned(),
+        SaludGeneral::Pospuesta => "Pospuesta".to_owned(),
+        SaludGeneral::Otra(valor) => format!("Valor desconocido ({valor})"),
+    };
+    datos.push(Dato::new("Salud general", salud));
+    if lectura.productos.is_empty() {
+        datos.push(Dato::new("Antivirus registrados", "Ninguno"));
+    }
+    for producto in &lectura.productos {
+        let funcionamiento = match producto.funcionamiento {
+            Funcionamiento::Prendido => "prendido".to_owned(),
+            Funcionamiento::Apagado => "apagado".to_owned(),
+            Funcionamiento::Pospuesto => "pospuesto".to_owned(),
+            Funcionamiento::Vencido => "vencido".to_owned(),
+            Funcionamiento::Otro(valor) => format!("estado desconocido ({valor})"),
+        };
+        let firmas = match producto.firmas_al_dia {
+            Some(true) => "definiciones al día",
+            Some(false) => "definiciones desactualizadas",
+            None => "sin dato de las definiciones",
+        };
+        datos.push(Dato::new(
+            producto.nombre.clone(),
+            format!("{funcionamiento}, {firmas}"),
+        ));
+    }
+    datos
+}
+
+/// El estado y la explicación simple.
+fn interpretar(lectura: Result<&Lectura, &str>) -> (Estado, String) {
     let lectura = match lectura {
         Ok(lectura) => lectura,
         Err(motivo) => {
-            return Evaluacion {
-                estado: Estado::Desconocido {
+            return (
+                Estado::Desconocido {
                     motivo: motivo.to_owned(),
                 },
-                resumen: "No se pudo saber si hay un antivirus activo.".to_owned(),
-            }
+                "No se pudo saber si hay un antivirus activo.".to_owned(),
+            )
         }
     };
 
@@ -76,62 +154,59 @@ pub fn evaluar(lectura: Result<&Lectura, &str>) -> Evaluacion {
         .collect();
 
     if let Some(bien) = prendidos.iter().find(|p| p.firmas_al_dia == Some(true)) {
-        return Evaluacion {
-            estado: Estado::Bien,
-            resumen: format!("{} está activo y al día.", bien.nombre),
-        };
+        return (
+            Estado::Bien,
+            format!("{} está activo y al día.", bien.nombre),
+        );
     }
 
     if let Some(viejo) = prendidos.iter().find(|p| p.firmas_al_dia == Some(false)) {
-        return Evaluacion {
-            estado: Estado::Atencion,
-            resumen: format!(
+        return (
+            Estado::Atencion,
+            format!(
                 "{} está activo, pero no tiene las últimas definiciones de virus.",
                 viejo.nombre
             ),
-        };
+        );
     }
 
     if let Some(dudoso) = prendidos.first() {
-        return Evaluacion {
-            estado: Estado::Desconocido {
+        return (
+            Estado::Desconocido {
                 motivo: "Windows no dijo si las definiciones de virus están al día.".to_owned(),
             },
-            resumen: format!(
+            format!(
                 "{} está activo, pero no se sabe si está al día.",
                 dudoso.nombre
             ),
-        };
+        );
     }
 
     if !lectura.productos.is_empty() {
-        return Evaluacion {
-            estado: Estado::Mal,
-            resumen: "Hay un antivirus instalado, pero está apagado, pospuesto o vencido."
-                .to_owned(),
-        };
+        return (
+            Estado::Mal,
+            "Hay un antivirus instalado, pero está apagado, pospuesto o vencido.".to_owned(),
+        );
     }
 
+    let no_se_sabe = "No se pudo saber si hay un antivirus activo.".to_owned();
     match lectura.salud {
-        SaludGeneral::Mala => Evaluacion {
-            estado: Estado::Mal,
-            resumen: "No hay ningún antivirus activo.".to_owned(),
-        },
-        SaludGeneral::NoVigilada => Evaluacion {
-            estado: Estado::Desconocido {
+        SaludGeneral::Mala => (Estado::Mal, "No hay ningún antivirus activo.".to_owned()),
+        SaludGeneral::NoVigilada => (
+            Estado::Desconocido {
                 motivo: "El Centro de seguridad de Windows no está vigilando el antivirus."
                     .to_owned(),
             },
-            resumen: "No se pudo saber si hay un antivirus activo.".to_owned(),
-        },
-        otra => Evaluacion {
-            estado: Estado::Desconocido {
+            no_se_sabe,
+        ),
+        otra => (
+            Estado::Desconocido {
                 motivo: format!(
                     "El Centro de seguridad no listó ningún antivirus y su salud general es {otra:?}."
                 ),
             },
-            resumen: "No se pudo saber si hay un antivirus activo.".to_owned(),
-        },
+            no_se_sabe,
+        ),
     }
 }
 
@@ -218,6 +293,34 @@ mod pruebas {
             e.estado,
             Estado::Desconocido {
                 motivo: "el servicio no respondió".to_owned()
+            }
+        );
+    }
+
+    #[test]
+    fn el_detalle_lista_cada_antivirus() {
+        let l = lectura(
+            SaludGeneral::Buena,
+            vec![producto(Funcionamiento::Prendido, Some(false))],
+        );
+        let detalle = evaluar(Ok(&l)).detalle;
+        assert!(detalle.contains(&Dato::new("Salud general", "Buena")));
+        assert!(detalle.contains(&Dato::new(
+            "Antivirus de prueba",
+            "prendido, definiciones desactualizadas"
+        )));
+    }
+
+    #[test]
+    fn como_control_usa_su_lector_y_su_id() {
+        let control = Antivirus::new(|| Err("lectura simulada que falla".to_owned()));
+        let revision = crate::control::revisar(&control, std::time::UNIX_EPOCH);
+        assert_eq!(revision.id, "antivirus");
+        assert_eq!(revision.nombre, "Antivirus");
+        assert_eq!(
+            revision.estado,
+            Estado::Desconocido {
+                motivo: "lectura simulada que falla".to_owned()
             }
         );
     }

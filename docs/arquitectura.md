@@ -45,7 +45,7 @@ Argos/
 
 ## Contrato de un control
 
-Cada ojo implementa lo mismo, así sumar uno no toca a los demás. Boceto:
+Cada ojo implementa lo mismo, así sumar uno no toca a los demás. Vive en `argos-nucleo/src/control.rs`:
 
 ```rust
 pub enum Estado {
@@ -58,16 +58,22 @@ pub enum Estado {
 
 pub struct Resultado {
     pub estado: Estado,
-    pub resumen: String,               // «El antivirus está activo y al día»
-    pub detalle: Vec<(String, String)>, // datos técnicos, para quien los quiera
+    pub explicacion: String, // «Microsoft Defender está activo y al día.»
+    pub detalle: Vec<Dato>,  // datos técnicos (nombre y valor), para quien los quiera
 }
 
 pub trait Control: Send + Sync {
-    fn id(&self) -> &'static str;      // "antivirus"
+    fn id(&self) -> &'static str;     // "antivirus"
+    fn nombre(&self) -> &'static str; // "Antivirus"
     fn revisar(&self) -> Resultado;
 }
+
+/// Le pone id, nombre y hora a lo que contestó el control: así queda una `Revision`.
+pub fn revisar(control: &dyn Control, ahora: SystemTime) -> Revision;
 ```
 
+La lectura real de Windows se le pasa al control desde afuera (`Antivirus::new(argos_windows::antivirus::leer)`), así
+el núcleo se prueba con respuestas simuladas.
 Los errores de lectura se convierten en `Desconocido` con su motivo. Cada control tiene un tiempo máximo.
 
 ## De dónde sale cada dato

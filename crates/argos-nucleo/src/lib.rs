@@ -3,6 +3,7 @@
 use serde::Serialize;
 
 pub mod antivirus;
+pub mod control;
 pub mod novedades;
 
 /// Cómo está algo que Argos revisa. Coincide con los cuatro estados del «ojo».

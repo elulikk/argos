@@ -58,7 +58,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 ### 0.3 — El primer ojo: antivirus
 Una sola cosa, de punta a punta. Esta versión define cómo se hacen todas las demás.
 - [x] Preguntarle al Centro de seguridad de Windows si hay un antivirus activo y al día (vale cualquiera, no solo Defender).
-- [ ] Contrato común de un control: id, nombre, estado, explicación, detalle técnico y hora.
+- [x] Contrato común de un control: id, nombre, estado, explicación, detalle técnico y hora.
 - [ ] Botón «Revisar ahora» y hora de la última revisión.
 - [ ] Pruebas del motor con respuestas simuladas, incluido el caso «no se pudo leer».
 
