@@ -44,7 +44,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 - [x] **Acerca de**: nombre, versión, créditos, Tiniebla Studio.
 - [x] **Novedades**: sale de `CHANGELOG.md`, no se escribe dos veces.
 - [x] Tema oscuro y claro. Sin amarillo: los avisos van en naranja.
-- [ ] Sumar `cargo audit` a los chequeos de GitHub.
+- [x] Sumar `cargo audit` a los chequeos de GitHub.
 - [x] El componente «ojo» con sus cuatro estados: bien, atención, mal, no se pudo saber.
 - [x] Se maneja con teclado, y el estado nunca depende solo del color.
 

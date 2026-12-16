@@ -13,6 +13,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  auditoria:
+    # Busca fallas de seguridad conocidas en las dependencias de Rust (base RustSec).
+    # Corta solo con vulnerabilidades; «sin mantenimiento» queda como advertencia.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Auditoría de dependencias
+        run: cargo audit
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 40
