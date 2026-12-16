@@ -45,6 +45,10 @@ npm run tauri build -- --no-bundle
 Queda en `target\release\argos.exe`. `tools\crear-acceso.ps1` pone el acceso directo en el escritorio, y
 `npm run tauri dev` (en `app`) lo abre recargando los cambios al guardar.
 
+## Licencia
+
+Código abierto con licencia [MIT](LICENSE).
+
 ## Tecnología
 
 Rust para el motor y el servicio · Tauri 2 + TypeScript + React para la ventana · Windows 11.

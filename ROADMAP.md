@@ -200,6 +200,5 @@ El cambio más delicado del proyecto: aparece la parte con privilegios.
 
 | Decisión | Para cuándo | Notas |
 |---|---|---|
-| Licencia del código | Antes de la 0.4 | Sin licencia el repo se puede leer pero no reutilizar. Una licencia abierta podría habilitar firma digital gratuita para proyectos libres. |
 | Firma digital del instalador | Antes de la 1.0 | Cuesta plata o exige requisitos. Es distinta de la firma de actualizaciones de la 0.4, que es gratis. |
 | Canal de avisos al celular | 0.13 | WhatsApp por [advanced-whatsapp](https://github.com/elulikk/advanced-whatsapp), Telegram o correo. |

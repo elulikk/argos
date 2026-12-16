@@ -32,7 +32,7 @@ export function Acerca({ identidad }: PropsDePantalla) {
       <h2 className="subtitulo">Créditos</h2>
       <p className="suave">
         Hecho por <strong className="estudio">{identidad?.estudio ?? "Tiniebla Studio"}</strong>, en San Martín de los
-        Andes, Argentina.
+        Andes, Argentina. Código abierto con licencia MIT.
       </p>
       <ul className="piezas">
         {PIEZAS.map(({ nombre, para }) => (

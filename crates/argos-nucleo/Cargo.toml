@@ -4,6 +4,7 @@ description = "Reglas y tipos de Argos, sin nada propio de Windows"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 

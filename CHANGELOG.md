@@ -15,6 +15,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 - ✨ Argos se maneja con el teclado: «Saltar al contenido», flechas para recorrer el menú, el foco sigue a la pantalla que abrís y el motivo de «no se pudo saber» se lee al enfocar el ojo. Está explicado en «Acerca de», y en el modo de alto contraste de Windows la opción elegida se marca con un borde.
 - ✨ Primer control real: Argos le pregunta al Centro de seguridad de Windows si tenés un antivirus activo y al día (vale cualquiera, no solo Defender). Lo revisa al abrir, y con «Revisar ahora» cuando quieras; muestra la hora de la última revisión y el detalle técnico a un clic.
 - 🐛 En un Windows sin Centro de seguridad (como Windows Server) Argos abre igual y el antivirus dice «no se pudo saber», en vez de no arrancar.
+- ✨ Argos es código abierto con licencia MIT. Lo dice «Acerca de».
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 
