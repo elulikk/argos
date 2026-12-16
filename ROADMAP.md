@@ -11,8 +11,6 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
-- [ ] **0.4 · Secreto en GitHub:** que la clave quede como secreto `TAURI_SIGNING_PRIVATE_KEY` del repo, para que
-  Actions firme los releases.
 
 ---
 
@@ -74,10 +72,12 @@ Una sola cosa, de punta a punta. Esta versión define cómo se hacen todas las d
 - [x] Botón «Actualizar Argos» con progreso y las novedades de esa versión.
 - [x] Si algo falla, queda la versión que estaba andando.
 - [x] Salida de emergencia `ACTUALIZAR_ARGOS.bat` por si la app no abre.
-- [ ] Releases en GitHub generados por Actions (`.github/workflows/publicar.yml`, escrito). La clave de firma nunca entra
-  al repo y tiene una copia guardada fuera de la PC. Falta el secreto en GitHub y el primer release.
+- [x] Releases en GitHub generados por Actions (`.github/workflows/publicar.yml`). La clave de firma nunca entra al repo;
+  la copia fuera de la PC queda en «Para el dueño».
 
-**Listo cuando:** una PC con la 0.4.0 pasa sola a la 0.4.1, y rechaza un instalador alterado.
+**Listo cuando:** una PC con la 0.4.0 pasa sola a la 0.4.1, y rechaza un instalador alterado. ✔ Probado el 2026-12-16:
+la 0.4.0 instalada encontró, bajó, verificó e instaló la 0.4.1; una copia de prueba rechazó el mismo instalador con un
+byte cambiado.
 
 ### 0.5 — El segundo ojo: firewall
 - [ ] Estado del firewall en los tres perfiles (dominio, privado, público).

@@ -11,7 +11,9 @@ Prioridades, en orden: **no dañar la PC, decir la verdad, que se entienda, que 
 ## Comandos
 - `cargo` vive en `%USERPROFILE%\.cargo\bin`; si no está en el PATH, agregarlo.
 - Dependencias de la ventana: `npm ci` en `app/`. Desarrollo: `npm run tauri dev` en `app/`.
-- Compilar: `npm run tauri build -- --no-bundle` en `app/` → `target/release/argos.exe`, que es el que abre el acceso directo.
+- Compilar: `npm run tauri build -- --no-bundle` en `app/` → `target/release/argos.exe`, para probar. El acceso directo
+  del escritorio abre el Argos **instalado**, que se actualiza solo desde los releases.
+- Publicar una versión: pasos en `README.md` («Publicar una versión»). La clave de firma vive fuera del repo.
 - Chequeos, los mismos que en GitHub: `npm run build` en `app/` (va primero), `cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
 - Ver la ventana: `tools/capturar.ps1 -Destino <png fuera del repo>` abre Argos, saca la captura y lo cierra.
