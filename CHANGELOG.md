@@ -4,6 +4,10 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) en español.
 
 La app lee este archivo para mostrar la pantalla «Novedades».
 
+## [0.4.1] — 2026-12-16 · Primera actualización
+
+- 🔧 Primera versión que llega sola por el actualizador: comprueba que Argos pasa de la 0.4.0 a la 0.4.1 sin que hagas nada más que tocar «Actualizar Argos».
+
 ## [0.4.0] — 2026-12-16 · Actualizaciones propias
 
 - 🐛 En un Windows sin Centro de seguridad (como Windows Server) Argos abre igual y el antivirus dice «no se pudo saber», en vez de no arrancar.
