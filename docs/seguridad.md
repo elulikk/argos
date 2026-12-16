@@ -52,5 +52,5 @@ El código lo puede leer cualquiera, también un atacante. Por eso:
 
 ## Avisar de una falla
 
-Mientras no haya una versión publicada, alcanza con abrir un *issue*. Antes de la 0.5 se activa el aviso privado de
+Mientras no haya una versión publicada, alcanza con abrir un *issue*. Antes de la 0.4 se activa el aviso privado de
 vulnerabilidades de GitHub.

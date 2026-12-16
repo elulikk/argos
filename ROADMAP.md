@@ -64,14 +64,10 @@ Una sola cosa, de punta a punta. Esta versión define cómo se hacen todas las d
 
 **Listo cuando:** apagar la protección en tiempo real cambia el ojo, y volver a prenderla lo abre.
 
-### 0.4 — El segundo ojo: firewall
-- [ ] Estado del firewall en los tres perfiles (dominio, privado, público).
-- [ ] Revisión en paralelo: si un control falla o tarda, los demás siguen.
-
-**Listo cuando:** sumar este control no obligó a tocar el código del primero.
-
-### 0.5 — Actualizaciones propias
-Va temprano a propósito: desde acá, cada versión nueva llega sola.
+### 0.4 — Actualizaciones propias
+**Prioridad:** va apenas se cierra la 0.3. Desde acá, cada versión nueva llega sola.
+- [ ] Instalador `Setup.exe` con NSIS, con el diseño de Argos y Tiniebla Studio a la vista. Se instala para el usuario,
+  sin pedir administrador, y el acceso directo del escritorio pasa a abrir la app instalada.
 - [ ] Buscar versión nueva al abrir y cada 3 horas, sin molestar.
 - [ ] Bajarla en segundo plano y verificar su firma antes de ofrecerla.
 - [ ] Botón «Actualizar Argos» con progreso y las novedades de esa versión.
@@ -79,7 +75,13 @@ Va temprano a propósito: desde acá, cada versión nueva llega sola.
 - [ ] Salida de emergencia `ACTUALIZAR_ARGOS.bat` por si la app no abre.
 - [ ] Releases en GitHub generados por Actions. La clave de firma nunca entra al repo y tiene una copia guardada fuera de la PC.
 
-**Listo cuando:** una PC con la 0.5.0 pasa sola a la 0.5.1, y rechaza un instalador alterado.
+**Listo cuando:** una PC con la 0.4.0 pasa sola a la 0.4.1, y rechaza un instalador alterado.
+
+### 0.5 — El segundo ojo: firewall
+- [ ] Estado del firewall en los tres perfiles (dominio, privado, público).
+- [ ] Revisión en paralelo: si un control falla o tarda, los demás siguen.
+
+**Listo cuando:** sumar este control no obligó a tocar el código del primero.
 
 ### 0.6 — Más ojos
 Uno por vez, cada uno con su commit y sus pruebas.
@@ -198,6 +200,6 @@ El cambio más delicado del proyecto: aparece la parte con privilegios.
 
 | Decisión | Para cuándo | Notas |
 |---|---|---|
-| Licencia del código | Antes de la 0.5 | Sin licencia el repo se puede leer pero no reutilizar. Una licencia abierta podría habilitar firma digital gratuita para proyectos libres. |
-| Firma digital del instalador | Antes de la 1.0 | Cuesta plata o exige requisitos. Es distinta de la firma de actualizaciones de la 0.5, que es gratis. |
+| Licencia del código | Antes de la 0.4 | Sin licencia el repo se puede leer pero no reutilizar. Una licencia abierta podría habilitar firma digital gratuita para proyectos libres. |
+| Firma digital del instalador | Antes de la 1.0 | Cuesta plata o exige requisitos. Es distinta de la firma de actualizaciones de la 0.4, que es gratis. |
 | Canal de avisos al celular | 0.13 | WhatsApp por [advanced-whatsapp](https://github.com/elulikk/advanced-whatsapp), Telegram o correo. |
