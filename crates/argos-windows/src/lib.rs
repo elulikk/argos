@@ -6,3 +6,6 @@
 #![allow(unsafe_code)]
 
 pub mod antivirus;
+#[cfg(windows)]
+mod com;
+pub mod firewall;

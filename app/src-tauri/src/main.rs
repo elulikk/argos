@@ -7,6 +7,7 @@ use std::time::SystemTime;
 
 use argos_nucleo::antivirus::Antivirus;
 use argos_nucleo::control::{self, Control, Revision};
+use argos_nucleo::firewall::Firewall;
 use argos_nucleo::Identidad;
 use tauri::{AppHandle, Manager};
 
@@ -22,7 +23,10 @@ fn novedades() -> Vec<argos_nucleo::novedades::Version> {
 
 /// Los ojos que Argos revisa, en el orden en que se muestran. Sumar uno es agregarlo acá.
 fn controles() -> Vec<Box<dyn Control>> {
-    vec![Box::new(Antivirus::new(argos_windows::antivirus::leer))]
+    vec![
+        Box::new(Antivirus::new(argos_windows::antivirus::leer)),
+        Box::new(Firewall::new(argos_windows::firewall::leer)),
+    ]
 }
 
 /// Revisa todos los controles. Corre aparte para no trabar la ventana mientras Windows contesta.

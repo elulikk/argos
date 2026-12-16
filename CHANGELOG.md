@@ -4,6 +4,10 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) en español.
 
 La app lee este archivo para mostrar la pantalla «Novedades».
 
+## [Sin publicar]
+
+- ✨ Segundo control: Argos se fija si el firewall de Windows está prendido en las redes de dominio, privadas y públicas. Si está apagado en la red que estás usando lo marca en rojo; si es en otro tipo de red, en naranja.
+
 ## [0.4.1] — 2026-12-16 · Primera actualización
 
 - 🔧 Primera versión que llega sola por el actualizador: comprueba que Argos pasa de la 0.4.0 a la 0.4.1 sin que hagas nada más que tocar «Actualizar Argos».

@@ -80,7 +80,7 @@ la 0.4.0 instalada encontró, bajó, verificó e instaló la 0.4.1; una copia de
 byte cambiado.
 
 ### 0.5 — El segundo ojo: firewall
-- [ ] Estado del firewall en los tres perfiles (dominio, privado, público).
+- [x] Estado del firewall en los tres perfiles (dominio, privado, público).
 - [ ] Revisión en paralelo: si un control falla o tarda, los demás siguen.
 
 **Listo cuando:** sumar este control no obligó a tocar el código del primero.
