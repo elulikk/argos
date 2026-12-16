@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useActualizacion } from "./actualizacion";
 import { BarraDeEstado } from "./BarraDeEstado";
 import { Menu } from "./Menu";
 import { PANTALLAS, type IdPantalla } from "./pantallas";
@@ -35,6 +36,7 @@ export function App() {
     revisar();
   }, [revisar]);
 
+  const actualizacion = useActualizacion();
   const revisado: Revisado = { revisiones, revisando, error: errorRevision, ultima, revisar };
 
   function elegir(id: IdPantalla) {
@@ -54,9 +56,9 @@ export function App() {
       <div className="marco">
         <Menu actual={actual} alElegir={elegir} />
         <main id="contenido" className="contenido" ref={contenido} tabIndex={-1} aria-label={PANTALLAS[actual].nombre}>
-          <Contenido identidad={identidad} revisado={revisado} />
+          <Contenido identidad={identidad} revisado={revisado} actualizacion={actualizacion} />
         </main>
-        <BarraDeEstado identidad={identidad} error={error} revisado={revisado} />
+        <BarraDeEstado identidad={identidad} error={error} revisado={revisado} actualizacion={actualizacion} />
       </div>
     </>
   );

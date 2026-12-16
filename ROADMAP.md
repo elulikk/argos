@@ -9,8 +9,10 @@ Las ideas sin versión asignada viven en [MEJORAS.md](MEJORAS.md).
 
 Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
-- [ ] **0.1 · Chequeos en GitHub:** habilitar el permiso `workflow` en tu cuenta (`gh auth refresh -s workflow`) y subir
-  `.github/workflows/chequeos.yml`, que ya está escrito.
+- [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
+  la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
+- [ ] **0.4 · Secreto en GitHub:** que la clave quede como secreto `TAURI_SIGNING_PRIVATE_KEY` del repo, para que
+  Actions firme los releases.
 
 ---
 
@@ -34,8 +36,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 - [x] Ventana con el nombre y la versión, sin nada más.
 - [x] Ícono propio (`.ico`) y acceso directo en el escritorio.
 - [x] Instancia única: abrirla de nuevo trae al frente la que ya está.
-- [ ] GitHub Actions: compilar, `cargo clippy`, `cargo test` y chequeo de tipos en cada push. Escrito; falta que el dueño
-  habilite el permiso `workflow` en su cuenta para poder subirlo.
+- [x] GitHub Actions: compilar, `cargo clippy`, `cargo test` y chequeo de tipos en cada push.
 
 **Listo cuando:** doble clic en el ícono del escritorio y se abre Argos.
 
@@ -66,14 +67,15 @@ Una sola cosa, de punta a punta. Esta versión define cómo se hacen todas las d
 
 ### 0.4 — Actualizaciones propias
 **Prioridad:** va apenas se cierra la 0.3. Desde acá, cada versión nueva llega sola.
-- [ ] Instalador `Setup.exe` con NSIS, con el diseño de Argos y Tiniebla Studio a la vista. Se instala para el usuario,
+- [x] Instalador `Setup.exe` con NSIS, con el diseño de Argos y Tiniebla Studio a la vista. Se instala para el usuario,
   sin pedir administrador, y el acceso directo del escritorio pasa a abrir la app instalada.
-- [ ] Buscar versión nueva al abrir y cada 3 horas, sin molestar.
-- [ ] Bajarla en segundo plano y verificar su firma antes de ofrecerla.
-- [ ] Botón «Actualizar Argos» con progreso y las novedades de esa versión.
-- [ ] Si algo falla, queda la versión que estaba andando.
-- [ ] Salida de emergencia `ACTUALIZAR_ARGOS.bat` por si la app no abre.
-- [ ] Releases en GitHub generados por Actions. La clave de firma nunca entra al repo y tiene una copia guardada fuera de la PC.
+- [x] Buscar versión nueva al abrir y cada 3 horas, sin molestar.
+- [x] Bajarla en segundo plano y verificar su firma antes de ofrecerla.
+- [x] Botón «Actualizar Argos» con progreso y las novedades de esa versión.
+- [x] Si algo falla, queda la versión que estaba andando.
+- [x] Salida de emergencia `ACTUALIZAR_ARGOS.bat` por si la app no abre.
+- [ ] Releases en GitHub generados por Actions (`.github/workflows/publicar.yml`, escrito). La clave de firma nunca entra
+  al repo y tiene una copia guardada fuera de la PC. Falta el secreto en GitHub y el primer release.
 
 **Listo cuando:** una PC con la 0.4.0 pasa sola a la 0.4.1, y rechaza un instalador alterado.
 

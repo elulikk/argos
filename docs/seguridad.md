@@ -34,8 +34,13 @@ La app dice esto mismo, con estas palabras. Un programa de seguridad que exagera
 
 **La entrega**
 - Actualizaciones firmadas y verificadas. Sin firma válida no se instala nada.
+- La firma tiene que decir la misma versión que anuncia el release: no se puede hacer pasar un instalador viejo por uno
+  nuevo, ni volver a una versión anterior.
 - La clave de firma no toca el repo. Si se pierde, las PC instaladas no pueden actualizarse; si se filtra, alguien
-  podría firmar una versión falsa. Se guarda cifrada y con copia fuera de la PC.
+  podría firmar una versión falsa. Vive en la carpeta del usuario del dueño y en los secretos de GitHub, con una copia
+  fuera de la PC. No tiene contraseña: es una decisión del dueño, y la protege no estar en ningún otro lado.
+- La salida de emergencia (`ACTUALIZAR_ARGOS.bat`) solo baja de los releases del repo, por HTTPS, y pregunta antes de
+  instalar. No verifica la firma como la app: es para cuando Argos no abre.
 
 ## El repo es público
 

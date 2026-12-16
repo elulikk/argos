@@ -1,6 +1,8 @@
 // Sin consola negra detrás de la ventana en la versión final
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod actualizador;
+
 use std::time::SystemTime;
 
 use argos_nucleo::antivirus::Antivirus;
@@ -73,9 +75,19 @@ fn main() {
                 .level(log::LevelFilter::Info)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![identidad, novedades, revisar])
-        .setup(|_app| {
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(actualizador::Actualizador::new())
+        .invoke_handler(tauri::generate_handler![
+            identidad,
+            novedades,
+            revisar,
+            actualizador::estado_actualizacion,
+            actualizador::buscar_actualizacion,
+            actualizador::instalar_actualizacion
+        ])
+        .setup(|app| {
             log::info!("Argos {} abierto", argos_nucleo::identidad().version);
+            actualizador::iniciar(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!());

@@ -1,6 +1,7 @@
+import { AvisoDeActualizacion, type Actualizacion } from "./actualizacion";
 import { horaCorta, type Identidad, type Revisado } from "./tipos";
 
-type Props = { identidad: Identidad | null; error: string | null; revisado: Revisado };
+type Props = { identidad: Identidad | null; error: string | null; revisado: Revisado; actualizacion: Actualizacion };
 
 function textoDeRevision({ revisando, ultima }: Revisado): string {
   if (revisando) return "Revisando…";
@@ -8,7 +9,7 @@ function textoDeRevision({ revisando, ultima }: Revisado): string {
   return `Última revisión: ${horaCorta(ultima)}`;
 }
 
-export function BarraDeEstado({ identidad, error, revisado }: Props) {
+export function BarraDeEstado({ identidad, error, revisado, actualizacion }: Props) {
   return (
     <footer className="estado">
       {error ? (
@@ -16,7 +17,10 @@ export function BarraDeEstado({ identidad, error, revisado }: Props) {
       ) : (
         <>
           <span>{textoDeRevision(revisado)}</span>
-          <span>{identidad ? `Versión ${identidad.version} · ${identidad.estudio}` : "Abriendo…"}</span>
+          <span className="estado-derecha">
+            <AvisoDeActualizacion a={actualizacion} />
+            <span>{identidad ? `Versión ${identidad.version} · ${identidad.estudio}` : "Abriendo…"}</span>
+          </span>
         </>
       )}
     </footer>

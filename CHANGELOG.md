@@ -16,6 +16,9 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 - ✨ Primer control real: Argos le pregunta al Centro de seguridad de Windows si tenés un antivirus activo y al día (vale cualquiera, no solo Defender). Lo revisa al abrir, y con «Revisar ahora» cuando quieras; muestra la hora de la última revisión y el detalle técnico a un clic.
 - 🐛 En un Windows sin Centro de seguridad (como Windows Server) Argos abre igual y el antivirus dice «no se pudo saber», en vez de no arrancar.
 - ✨ Argos es código abierto con licencia MIT. Lo dice «Acerca de».
+- ✨ Argos se actualiza solo: se fija al abrir y cada 3 horas, baja la versión nueva aparte mientras lo usás, verifica su firma y recién ahí aparece «Actualizar Argos», con las novedades. Si algo falla, queda la versión que tenías. En «Acerca de» ves cómo está y podés buscar en el momento.
+- ✨ Instalador `Setup.exe` con la marca de Tiniebla Studio. Se instala para tu usuario, sin pedir administrador.
+- ✨ Salida de emergencia `ACTUALIZAR_ARGOS.bat`, en la carpeta de Argos, por si un día no abre.
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 

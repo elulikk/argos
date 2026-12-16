@@ -45,6 +45,15 @@ npm run tauri build -- --no-bundle
 Queda en `target\release\argos.exe`. `tools\crear-acceso.ps1` pone el acceso directo en el escritorio, y
 `npm run tauri dev` (en `app`) lo abre recargando los cambios al guardar.
 
+## Publicar una versión
+
+1. Subir la versión en `Cargo.toml` (la de la raíz) y pasar las novedades de `[Sin publicar]` a su sección en
+   `CHANGELOG.md`.
+2. Commit, y una etiqueta con el mismo número: `git tag v0.4.0` y `git push origin main v0.4.0`.
+3. GitHub Actions compila el instalador, lo firma y publica el release. Los Argos instalados lo encuentran solos en
+   menos de 3 horas.
+
+`tools\emergencia\ACTUALIZAR_ARGOS.bat` va dentro del instalador, por si un día Argos no abre.
 ## Licencia
 
 Código abierto con licencia [MIT](LICENSE).

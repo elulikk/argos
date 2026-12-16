@@ -1,3 +1,5 @@
+import type { Actualizacion } from "./actualizacion";
+
 /** Lo que contesta el comando `identidad` del motor. */
 export type Identidad = { nombre: string; version: string; estudio: string };
 
@@ -63,7 +65,7 @@ export type Revisado = {
 };
 
 /** Lo que recibe cada pantalla. `identidad` es `null` mientras el motor no contestó. */
-export type PropsDePantalla = { identidad: Identidad | null; revisado: Revisado };
+export type PropsDePantalla = { identidad: Identidad | null; revisado: Revisado; actualizacion: Actualizacion };
 
 /** «23:41», o «hora desconocida» si no hay. */
 export function horaCorta(ms: number | null): string {

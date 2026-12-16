@@ -1,0 +1,66 @@
+name: Publicar
+
+# Al subir una etiqueta vX.Y.Z se compila el instalador, se firma y se publica el release con `latest.json`,
+# que es lo que consulta Argos para actualizarse. La clave de firma vive en los secretos del repo, nunca en el código.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: La etiqueta coincide con la versión
+        id: version
+        run: |
+          $etiqueta = '${{ github.ref_name }}'.TrimStart('v')
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ($etiqueta -ne $cargo) { throw "La etiqueta dice $etiqueta y Cargo.toml dice $cargo." }
+          "numero=$cargo" >> $env:GITHUB_OUTPUT
+
+      - name: Novedades de esta versión
+        id: notas
+        run: |
+          $texto = ./tools/notas-version.ps1 -Version '${{ steps.version.outputs.numero }}'
+          $fin = "FIN_$([guid]::NewGuid().ToString('N'))"
+          "texto<<$fin" >> $env:GITHUB_OUTPUT
+          $texto >> $env:GITHUB_OUTPUT
+          $fin >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Dependencias de la ventana
+        working-directory: app
+        run: npm ci
+
+      - name: Pruebas antes de publicar
+        run: cargo test --workspace --locked
+
+      - name: Compilar, firmar y publicar
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: Argos ${{ steps.version.outputs.numero }}
+          releaseBody: ${{ steps.notas.outputs.texto }}
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

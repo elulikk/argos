@@ -26,8 +26,35 @@
     }
   },
   "bundle": {
-    "active": false,
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
     "publisher": "Tiniebla Studio",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"]
+    "copyright": "Tiniebla Studio · San Martín de los Andes, Argentina",
+    "shortDescription": "Programa de seguridad para Windows 11",
+    "license": "MIT",
+    "resources": {
+      "../../tools/emergencia/ACTUALIZAR_ARGOS.bat": "ACTUALIZAR_ARGOS.bat",
+      "../../tools/emergencia/actualizar-argos.ps1": "actualizar-argos.ps1"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Spanish"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "instalador/encabezado.bmp",
+        "sidebarImage": "instalador/costado.bmp"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxNkU0N0E2RjAxNzlFMzEKUldReG5oZndwa2R1NFJjYUJpL1BqbW94cEt3TUIzRER1TnZ5enBjSG9SZEVjTFNMaWNEVzVJR2kK",
+      "endpoints": ["https://github.com/elulikk/argos/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
   }
 }

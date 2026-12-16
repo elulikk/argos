@@ -1,4 +1,5 @@
 import logo from "../arte/argos.svg";
+import { PanelDeActualizacion } from "./actualizacion";
 import type { PropsDePantalla } from "./tipos";
 
 /** Con qué está hecho Argos. Solo piezas que de verdad usa. */
@@ -15,7 +16,7 @@ const TECLAS: { teclas: string; para: string }[] = [
   { teclas: "Enter", para: "abre la pantalla elegida y lleva el foco a su contenido" },
 ];
 
-export function Acerca({ identidad }: PropsDePantalla) {
+export function Acerca({ identidad, actualizacion }: PropsDePantalla) {
   return (
     <>
       <h1>Acerca de</h1>
@@ -28,6 +29,8 @@ export function Acerca({ identidad }: PropsDePantalla) {
           <p className="suave">Programa de seguridad para Windows 11.</p>
         </div>
       </section>
+
+      <PanelDeActualizacion a={actualizacion} />
 
       <h2 className="subtitulo">Créditos</h2>
       <p className="suave">

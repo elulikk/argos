@@ -15,9 +15,13 @@ tauri-build = { version = "2", features = [] }
 argos-nucleo = { path = "../../crates/argos-nucleo" }
 argos-windows = { path = "../../crates/argos-windows" }
 log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+tokio = { version = "1", features = ["time"] }
 
 [lints]
 workspace = true

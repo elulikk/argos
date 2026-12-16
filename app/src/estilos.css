@@ -495,3 +495,73 @@ kbd {
   font-family: "Cascadia Mono", Consolas, monospace;
   font-size: 0.875em;
 }
+/* Actualizaciones */
+.estado-derecha {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.aviso-actualizacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aviso-actualizacion progress {
+  width: 6rem;
+  accent-color: var(--acento);
+}
+
+.boton.chico {
+  padding: 0.125rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.boton.secundario {
+  border-color: var(--borde);
+  background: var(--panel);
+}
+
+.dialogo {
+  max-width: 32rem;
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--texto);
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.dialogo h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.dialogo h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.dialogo progress {
+  width: 100%;
+  accent-color: var(--acento);
+}
+
+.novedades-version {
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--texto-suave);
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
