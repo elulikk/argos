@@ -97,9 +97,34 @@ body {
   font-weight: 600;
 }
 
-.menu button:focus-visible {
+/* Teclado: todo lo que se puede enfocar muestra dónde está el foco. */
+:focus-visible {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
+}
+
+/* El contenido recibe el foco al cambiar de pantalla; no hace falta remarcar todo el panel. */
+.contenido:focus {
+  outline: none;
+}
+
+/* «Saltar al contenido»: invisible hasta que se llega con Tab. */
+.saltar {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--acento-fondo);
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
 }
 
 .menu svg {
@@ -113,6 +138,17 @@ body {
 
 .menu button[aria-current] svg {
   stroke: var(--acento);
+}
+
+/* Alto contraste de Windows: los fondos desaparecen, así que la opción elegida se marca con un borde. */
+@media (forced-colors: active) {
+  .menu button[aria-current] {
+    outline: 2px solid CanvasText;
+  }
+
+  .control {
+    border-left-color: CanvasText;
+  }
 }
 
 .contenido {
@@ -228,6 +264,37 @@ body {
 
 .ojo.bien .ojo-dibujo circle { fill: currentColor; }
 
+/* El motivo de «no se pudo saber»: aparece al enfocar el ojo con el teclado o al pasar el mouse. */
+.ojo[tabindex] {
+  position: relative;
+  border-radius: 0.25rem;
+  cursor: help;
+}
+
+.ojo-motivo {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: 18rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: var(--fondo);
+  color: var(--texto);
+  font-weight: 400;
+  white-space: normal;
+  line-height: 1.4;
+  /* Escondido a la vista pero no para los lectores de pantalla. */
+  clip-path: inset(50%);
+}
+
+.ojo:hover .ojo-motivo,
+.ojo:focus-visible .ojo-motivo {
+  clip-path: none;
+}
+
 .solo-lector {
   position: absolute;
   width: 1px;
@@ -275,6 +342,17 @@ body {
   margin: 0.75rem 0 0;
   padding-left: 1.25rem;
   line-height: 1.75;
+}
+
+kbd {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--borde);
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  background: var(--panel);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 /* Novedades */

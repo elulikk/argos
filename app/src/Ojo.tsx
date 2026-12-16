@@ -49,18 +49,26 @@ type Props = {
   motivo?: string;
 };
 
-/** El «ojo»: cómo está un control, con dibujo, marca y texto. */
+/**
+ * El «ojo»: cómo está un control, con dibujo, marca y texto.
+ * Si hay un motivo, el ojo se puede enfocar con Tab y el motivo aparece al enfocarlo o al pasar el mouse.
+ */
 export function Ojo({ estado, motivo }: Props) {
   const { texto, marca } = ESTADOS[estado];
   const aclaracion = estado === "desconocido" && motivo ? motivo : undefined;
   return (
-    <span className={`ojo ${estado}`} title={aclaracion}>
+    <span className={`ojo ${estado}`} tabIndex={aclaracion ? 0 : undefined}>
       <Dibujo estado={estado} />
       <svg className="ojo-marca" viewBox="0 0 24 24" width={14} height={14} aria-hidden="true">
         <path d={marca} />
       </svg>
       <span>{texto}</span>
-      {aclaracion && <span className="solo-lector">: {aclaracion}</span>}
+      {aclaracion && (
+        <span className="ojo-motivo">
+          <span className="solo-lector">: </span>
+          {aclaracion}
+        </span>
+      )}
     </span>
   );
 }

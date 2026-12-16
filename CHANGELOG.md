@@ -12,6 +12,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 - ✨ Pantalla «Novedades»: qué cambió en cada versión, sacado del registro de cambios del proyecto.
 - ✨ Tema claro y oscuro: Argos sigue el que tengas elegido en Windows. Los avisos van en naranja, nunca en amarillo.
 - ✨ El «ojo» de cada control: abierto si está bien, entornado si pide atención, cerrado si está mal y con la pupila en duda si no se pudo saber. Siempre con dibujo, marca y texto, no solo color.
+- ✨ Argos se maneja con el teclado: «Saltar al contenido», flechas para recorrer el menú, el foco sigue a la pantalla que abrís y el motivo de «no se pudo saber» se lee al enfocar el ojo. Está explicado en «Acerca de», y en el modo de alto contraste de Windows la opción elegida se marca con un borde.
 
 ## [0.1.0] — 2026-12-14 · Una ventana que se abre
 

@@ -8,6 +8,13 @@ const PIEZAS: { nombre: string; para: string }[] = [
   { nombre: "React y TypeScript", para: "la ventana" },
 ];
 
+/** Cómo se maneja Argos sin mouse. */
+const TECLAS: { teclas: string; para: string }[] = [
+  { teclas: "Tab", para: "pasa de una cosa a la siguiente; la primera vez ofrece saltar al contenido" },
+  { teclas: "↑ ↓", para: "recorren el menú; Inicio y Fin van a la primera y a la última opción" },
+  { teclas: "Enter", para: "abre la pantalla elegida y lleva el foco a su contenido" },
+];
+
 export function Acerca({ identidad }: PropsDePantalla) {
   return (
     <>
@@ -31,6 +38,15 @@ export function Acerca({ identidad }: PropsDePantalla) {
         {PIEZAS.map(({ nombre, para }) => (
           <li key={nombre}>
             <strong>{nombre}</strong> <span className="suave">para {para}.</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="subtitulo">Con el teclado</h2>
+      <ul className="piezas">
+        {TECLAS.map(({ teclas, para }) => (
+          <li key={teclas}>
+            <kbd>{teclas}</kbd> <span className="suave">{para}.</span>
           </li>
         ))}
       </ul>
