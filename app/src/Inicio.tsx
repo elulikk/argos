@@ -1,11 +1,10 @@
 import { Ojo } from "./Ojo";
-import type { Estado } from "./tipos";
+import { horaCorta, type Estado, type PropsDePantalla, type Revision } from "./tipos";
 
 type Muestra = { nombre: string; estado: Estado; resumen: string; motivo?: string };
 
-/** Datos inventados para ver cómo va a quedar la pantalla. No salen de esta PC. */
+/** Datos inventados para ver cómo van a quedar los controles que todavía no existen. No salen de esta PC. */
 const MUESTRAS: Muestra[] = [
-  { nombre: "Antivirus", estado: "bien", resumen: "Activo y al día." },
   { nombre: "Firewall", estado: "atencion", resumen: "Apagado en las redes públicas." },
   { nombre: "Windows Update", estado: "mal", resumen: "Hace 60 días que no se actualiza." },
   {
@@ -16,17 +15,69 @@ const MUESTRAS: Muestra[] = [
   },
 ];
 
-export function Inicio() {
+function Control({ r }: { r: Revision }) {
+  return (
+    <li className={`control ${r.estado}`}>
+      <Ojo estado={r.estado} motivo={r.motivo} />
+      <span className="nombre-control">{r.nombre}</span>
+      <span>{r.explicacion}</span>
+      <details className="detalle">
+        <summary>Detalle técnico</summary>
+        <dl>
+          {r.detalle.map((d) => (
+            <div key={d.nombre}>
+              <dt>{d.nombre}</dt>
+              <dd>{d.valor}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>Revisado</dt>
+            <dd>{horaCorta(r.hora)}</dd>
+          </div>
+        </dl>
+      </details>
+    </li>
+  );
+}
+
+export function Inicio({ revisado }: PropsDePantalla) {
+  const { revisiones, revisando, error, ultima, revisar } = revisado;
   return (
     <>
       <h1>Inicio</h1>
-      <p className="suave">
-        Argos todavía no revisa tu PC. Por ahora es solo la ventana: los controles se van a ir sumando de a uno.
-      </p>
+      <p className="suave">Por ahora Argos mira el antivirus. Los demás controles se van a ir sumando de a uno.</p>
+
+      <section aria-labelledby="titulo-pc">
+        <div className="encabezado-revision">
+          <h2 id="titulo-pc">Tu PC</h2>
+          <button type="button" className="boton" onClick={revisar} disabled={revisando}>
+            {revisando ? "Revisando…" : "Revisar ahora"}
+          </button>
+        </div>
+        <p className="suave" aria-live="polite">
+          {revisando
+            ? "Revisando tu PC…"
+            : ultima === null
+              ? "Todavía no se revisó."
+              : `Última revisión: ${horaCorta(ultima)}.`}
+        </p>
+        {error && (
+          <p role="alert">
+            No se pudo terminar la revisión: {error}. Probá de nuevo con «Revisar ahora».
+          </p>
+        )}
+        {revisiones && (
+          <ul className="controles">
+            {revisiones.map((r) => (
+              <Control key={r.id} r={r} />
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="muestra" aria-labelledby="titulo-muestra">
         <h2 id="titulo-muestra">
-          <span className="etiqueta-muestra">Muestra</span> Así se va a ver
+          <span className="etiqueta-muestra">Muestra</span> Lo que viene
         </h2>
         <p className="suave">Estos datos son inventados: no salen de tu PC.</p>
         <ul className="controles">

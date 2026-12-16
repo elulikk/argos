@@ -1,6 +1,10 @@
 // Sin consola negra detrás de la ventana en la versión final
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::time::SystemTime;
+
+use argos_nucleo::antivirus::Antivirus;
+use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::Identidad;
 use tauri::{AppHandle, Manager};
 
@@ -12,6 +16,31 @@ fn identidad() -> Identidad {
 #[tauri::command]
 fn novedades() -> Vec<argos_nucleo::novedades::Version> {
     argos_nucleo::novedades::novedades()
+}
+
+/// Los ojos que Argos revisa, en el orden en que se muestran. Sumar uno es agregarlo acá.
+fn controles() -> Vec<Box<dyn Control>> {
+    vec![Box::new(Antivirus::new(argos_windows::antivirus::leer))]
+}
+
+/// Revisa todos los controles. Corre aparte para no trabar la ventana mientras Windows contesta.
+#[tauri::command]
+async fn revisar() -> Result<Vec<Revision>, String> {
+    let revisiones = tauri::async_runtime::spawn_blocking(|| {
+        controles()
+            .iter()
+            .map(|c| control::revisar(c.as_ref(), SystemTime::now()))
+            .collect::<Vec<_>>()
+    })
+    .await
+    .map_err(|error| {
+        log::error!("La revisión se cortó antes de terminar: {error}");
+        format!("La revisión se cortó antes de terminar: {error}")
+    })?;
+    for r in &revisiones {
+        log::info!("Revisado {}: {:?}", r.id, r.estado);
+    }
+    Ok(revisiones)
 }
 
 /// Trae al frente la ventana que ya está abierta.
@@ -44,7 +73,7 @@ fn main() {
                 .level(log::LevelFilter::Info)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![identidad, novedades])
+        .invoke_handler(tauri::generate_handler![identidad, novedades, revisar])
         .setup(|_app| {
             log::info!("Argos {} abierto", argos_nucleo::identidad().version);
             Ok(())

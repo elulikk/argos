@@ -183,6 +183,75 @@ body {
   font-size: 0.8125rem;
 }
 
+/* Inicio: la revisión real */
+.encabezado-revision {
+  max-width: 44rem;
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.encabezado-revision h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.boton {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 0.5rem;
+  background: var(--acento-fondo);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--acento);
+  color: var(--fondo);
+}
+
+.boton:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+section > .controles {
+  max-width: 44rem;
+}
+
+.detalle {
+  grid-column: 1 / -1;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.detalle summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.detalle dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.detalle dl > div {
+  display: contents;
+}
+
+.detalle dd {
+  margin: 0;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
 /* Inicio: datos de muestra, marcados como tales */
 .muestra {
   max-width: 44rem;

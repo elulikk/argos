@@ -1,9 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BarraDeEstado } from "./BarraDeEstado";
 import { Menu } from "./Menu";
 import { PANTALLAS, type IdPantalla } from "./pantallas";
-import type { Identidad } from "./tipos";
+import { traducir, type Identidad, type Revisado, type Revision, type RevisionDelMotor } from "./tipos";
 
 export function App() {
   const [actual, setActual] = useState<IdPantalla>("inicio");
@@ -11,11 +11,31 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const contenido = useRef<HTMLElement>(null);
 
+  const [revisiones, setRevisiones] = useState<Revision[] | null>(null);
+  const [revisando, setRevisando] = useState(false);
+  const [errorRevision, setErrorRevision] = useState<string | null>(null);
+  const [ultima, setUltima] = useState<number | null>(null);
+
+  const revisar = useCallback(() => {
+    setRevisando(true);
+    invoke<RevisionDelMotor[]>("revisar")
+      .then((r) => {
+        setRevisiones(r.map(traducir));
+        setErrorRevision(null);
+        setUltima(Date.now());
+      })
+      .catch((e: unknown) => setErrorRevision(String(e)))
+      .finally(() => setRevisando(false));
+  }, []);
+
   useEffect(() => {
     invoke<Identidad>("identidad")
       .then(setIdentidad)
       .catch((e: unknown) => setError(String(e)));
-  }, []);
+    revisar();
+  }, [revisar]);
+
+  const revisado: Revisado = { revisiones, revisando, error: errorRevision, ultima, revisar };
 
   function elegir(id: IdPantalla) {
     setActual(id);
@@ -34,9 +54,9 @@ export function App() {
       <div className="marco">
         <Menu actual={actual} alElegir={elegir} />
         <main id="contenido" className="contenido" ref={contenido} tabIndex={-1} aria-label={PANTALLAS[actual].nombre}>
-          <Contenido identidad={identidad} />
+          <Contenido identidad={identidad} revisado={revisado} />
         </main>
-        <BarraDeEstado identidad={identidad} error={error} />
+        <BarraDeEstado identidad={identidad} error={error} revisado={revisado} />
       </div>
     </>
   );

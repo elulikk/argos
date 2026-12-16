@@ -59,8 +59,8 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 Una sola cosa, de punta a punta. Esta versión define cómo se hacen todas las demás.
 - [x] Preguntarle al Centro de seguridad de Windows si hay un antivirus activo y al día (vale cualquiera, no solo Defender).
 - [x] Contrato común de un control: id, nombre, estado, explicación, detalle técnico y hora.
-- [ ] Botón «Revisar ahora» y hora de la última revisión.
-- [ ] Pruebas del motor con respuestas simuladas, incluido el caso «no se pudo leer».
+- [x] Botón «Revisar ahora» y hora de la última revisión.
+- [x] Pruebas del motor con respuestas simuladas, incluido el caso «no se pudo leer».
 
 **Listo cuando:** apagar la protección en tiempo real cambia el ojo, y volver a prenderla lo abre.
 

@@ -298,6 +298,53 @@ mod pruebas {
     }
 
     #[test]
+    fn pospuesto_o_vencido_es_mal() {
+        for funcionamiento in [Funcionamiento::Pospuesto, Funcionamiento::Vencido] {
+            let l = lectura(
+                SaludGeneral::Mala,
+                vec![producto(funcionamiento, Some(true))],
+            );
+            assert_eq!(evaluar(Ok(&l)).estado, Estado::Mal, "{funcionamiento:?}");
+        }
+    }
+
+    #[test]
+    fn un_estado_que_argos_no_conoce_no_cuenta_como_prendido() {
+        let l = lectura(
+            SaludGeneral::Otra(99),
+            vec![producto(Funcionamiento::Otro(7), Some(true))],
+        );
+        assert_ne!(evaluar(Ok(&l)).estado, Estado::Bien);
+    }
+
+    #[test]
+    fn sin_vigilancia_es_desconocido_con_motivo() {
+        let l = lectura(SaludGeneral::NoVigilada, Vec::new());
+        let Estado::Desconocido { motivo } = evaluar(Ok(&l)).estado else {
+            panic!("tenía que ser Desconocido");
+        };
+        assert!(motivo.contains("no está vigilando"));
+    }
+
+    #[test]
+    fn una_salud_nueva_de_windows_no_se_da_por_bien() {
+        for salud in [SaludGeneral::Pospuesta, SaludGeneral::Otra(42)] {
+            let l = lectura(salud, Vec::new());
+            assert!(
+                matches!(evaluar(Ok(&l)).estado, Estado::Desconocido { .. }),
+                "{salud:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn si_no_se_pudo_leer_el_detalle_dice_la_fuente_y_nada_mas() {
+        let detalle = evaluar(Err("sin respuesta")).detalle;
+        assert_eq!(detalle.len(), 1);
+        assert_eq!(detalle[0].nombre, "Fuente");
+    }
+
+    #[test]
     fn el_detalle_lista_cada_antivirus() {
         let l = lectura(
             SaludGeneral::Buena,

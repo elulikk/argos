@@ -12,6 +12,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 argos-nucleo = { path = "../../crates/argos-nucleo" }
+argos-windows = { path = "../../crates/argos-windows" }
 log = "0.4"
 tauri = { version = "2", features = [] }
 tauri-plugin-log = "2"
