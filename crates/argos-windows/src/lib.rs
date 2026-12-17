@@ -9,4 +9,5 @@ pub mod antivirus;
 #[cfg(windows)]
 mod com;
 pub mod firewall;
+pub mod uac;
 pub mod windows_update;

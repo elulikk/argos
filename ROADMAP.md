@@ -91,7 +91,7 @@ común quedaron igual; solo se sacó a un archivo compartido el arranque de COM 
 ### 0.6 — Más ojos
 Uno por vez, cada uno con su commit y sus pruebas.
 - [x] Windows Update: última actualización instalada y si falta reiniciar.
-- [ ] Control de cuentas (UAC) y si el usuario diario es administrador.
+- [x] Control de cuentas (UAC) y si el usuario diario es administrador.
 - [ ] Escritorio remoto y protocolos viejos (SMBv1).
 - [ ] Integridad de memoria, arranque seguro y TPM.
 - [ ] Cifrado del disco. Si leerlo necesita administrador, el ojo lo dice y espera al servicio de la 0.10.

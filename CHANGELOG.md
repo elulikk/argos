@@ -6,6 +6,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+- ✨ Cuarto control: Argos se fija si el Control de cuentas (UAC) está prendido y pregunta antes de dar permisos de administrador, y si tu usuario de todos los días es administrador. UAC apagado o que no pregunta es rojo; un usuario administrador, o el aviso sin oscurecer la pantalla, es naranja.
 - ✨ Tercer control: Argos se fija cuándo instaló Windows actualizaciones por última vez y si falta reiniciar. Más de 45 días sin actualizar, o un reinicio pendiente, lo marca en naranja; más de 90 días, en rojo.
 
 ## [0.5.0] — 2026-12-17 · El segundo ojo: firewall
