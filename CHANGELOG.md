@@ -6,6 +6,8 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+- ✨ Tercer control: Argos se fija cuándo instaló Windows actualizaciones por última vez y si falta reiniciar. Más de 45 días sin actualizar, o un reinicio pendiente, lo marca en naranja; más de 90 días, en rojo.
+
 ## [0.5.0] — 2026-12-17 · El segundo ojo: firewall
 
 - 🔧 Los controles se revisan todos a la vez. Si uno se traba o falla, ese queda en «no se pudo saber» con el motivo y los demás se muestran igual; ninguno espera más de 15 segundos.

@@ -13,7 +13,7 @@ argos-nucleo = { path = "../argos-nucleo" }
 log = "0.4"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_NetworkManagement_WindowsFirewall", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_SecurityCenter"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_NetworkManagement_WindowsFirewall", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_System_SecurityCenter", "Win32_System_UpdateAgent", "Win32_System_Variant"] }
 
 [lints]
 workspace = true

@@ -44,7 +44,7 @@ export function Inicio({ revisado }: PropsDePantalla) {
   return (
     <>
       <h1>Inicio</h1>
-      <p className="suave">Por ahora Argos mira el antivirus y el firewall. Los demás controles se van a ir sumando de a uno.</p>
+      <p className="suave">Por ahora Argos mira el antivirus, el firewall y Windows Update. Los demás controles se van a ir sumando de a uno.</p>
 
       <section aria-labelledby="titulo-pc">
         <div className="encabezado-revision">

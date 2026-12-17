@@ -6,6 +6,7 @@ pub mod antivirus;
 pub mod control;
 pub mod firewall;
 pub mod novedades;
+pub mod windows_update;
 
 /// Cómo está algo que Argos revisa. Coincide con los cuatro estados del «ojo».
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

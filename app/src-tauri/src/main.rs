@@ -8,6 +8,7 @@ use std::time::{Duration, SystemTime};
 use argos_nucleo::antivirus::Antivirus;
 use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::firewall::Firewall;
+use argos_nucleo::windows_update::WindowsUpdate;
 use argos_nucleo::Identidad;
 use tauri::{AppHandle, Manager};
 
@@ -29,6 +30,7 @@ fn controles() -> Vec<Box<dyn Control>> {
     vec![
         Box::new(Antivirus::new(argos_windows::antivirus::leer)),
         Box::new(Firewall::new(argos_windows::firewall::leer)),
+        Box::new(WindowsUpdate::new(argos_windows::windows_update::leer)),
     ]
 }
 
