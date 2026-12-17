@@ -6,6 +6,9 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.5.0] — 2026-12-17 · El segundo ojo: firewall
+
+- 🔧 Los controles se revisan todos a la vez. Si uno se traba o falla, ese queda en «no se pudo saber» con el motivo y los demás se muestran igual; ninguno espera más de 15 segundos.
 - ✨ Segundo control: Argos se fija si el firewall de Windows está prendido en las redes de dominio, privadas y públicas. Si está apagado en la red que estás usando lo marca en rojo; si es en otro tipo de red, en naranja.
 
 ## [0.4.1] — 2026-12-16 · Primera actualización

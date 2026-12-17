@@ -11,6 +11,8 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
+- [ ] **0.5 · Publicar la 0.5.0:** está lista en `main` (versión subida y novedades pasadas). Falta la etiqueta:
+  `git tag v0.5.0` y `git push origin v0.5.0`, y que los Argos instalados la reciban solos.
 
 ---
 
@@ -81,9 +83,10 @@ byte cambiado.
 
 ### 0.5 — El segundo ojo: firewall
 - [x] Estado del firewall en los tres perfiles (dominio, privado, público).
-- [ ] Revisión en paralelo: si un control falla o tarda, los demás siguen.
+- [x] Revisión en paralelo: si un control falla o tarda, los demás siguen.
 
-**Listo cuando:** sumar este control no obligó a tocar el código del primero.
+**Listo cuando:** sumar este control no obligó a tocar el código del primero. ✔ El ojo del antivirus y el contrato
+común quedaron igual; solo se sacó a un archivo compartido el arranque de COM que usan los dos lectores de Windows.
 
 ### 0.6 — Más ojos
 Uno por vez, cada uno con su commit y sus pruebas.

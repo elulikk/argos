@@ -3,7 +3,10 @@
 //! Un control solo dice cómo está lo suyo ([`Resultado`]). El id, el nombre y la hora los pone
 //! [`revisar`], igual para todos, y arman la [`Revision`] que se guarda y se muestra.
 
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::panic::{self, AssertUnwindSafe};
+use std::sync::mpsc;
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
@@ -62,19 +65,109 @@ pub trait Control: Send + Sync {
 
 /// Revisa un control y le pone su id, su nombre y la hora (`ahora`, que llega de afuera para poder probarlo).
 pub fn revisar(control: &dyn Control, ahora: SystemTime) -> Revision {
+    armar((control.id(), control.nombre()), control.revisar(), ahora)
+}
+
+/// Revisa todos los controles a la vez, cada uno en su hilo, y devuelve las revisiones en el mismo orden.
+///
+/// Si un control se rompe o no contesta antes de `limite`, su revisión queda `Desconocido` con el motivo y
+/// los demás siguen. Un control que tarda de más no se puede cortar: su hilo termina solo, y lo que conteste
+/// tarde se descarta.
+pub fn revisar_todos(
+    controles: Vec<Box<dyn Control>>,
+    ahora: SystemTime,
+    limite: Duration,
+) -> Vec<Revision> {
+    let fin = Instant::now() + limite;
+    let (enviar, recibir) = mpsc::channel::<(usize, Option<Resultado>)>();
+    let mut revisiones: Vec<Option<Revision>> = Vec::with_capacity(controles.len());
+    let mut nombres = Vec::with_capacity(controles.len());
+
+    for (orden, control) in controles.into_iter().enumerate() {
+        revisiones.push(None);
+        nombres.push((control.id(), control.nombre()));
+        let enviar = enviar.clone();
+        let lanzado = thread::Builder::new()
+            .name(format!("argos-{}", control.id()))
+            .spawn(move || {
+                // Si el control entra en pánico, se avisa con `None` en vez de esperar hasta el límite.
+                let resultado = panic::catch_unwind(AssertUnwindSafe(|| control.revisar())).ok();
+                // Si nadie espera más (se pasó el límite), la respuesta tardía se descarta.
+                let _ = enviar.send((orden, resultado));
+            });
+        if let Err(error) = lanzado {
+            revisiones[orden] = Some(desconocido(
+                nombres[orden],
+                format!("No se pudo empezar la revisión: {error}"),
+                ahora,
+            ));
+        }
+    }
+    drop(enviar);
+
+    while revisiones.iter().any(Option::is_none) {
+        let resto = fin.saturating_duration_since(Instant::now());
+        let Ok((orden, resultado)) = recibir.recv_timeout(resto) else {
+            break; // Se pasó el límite, o ya no queda ningún hilo que pueda contestar.
+        };
+        let revision = match resultado {
+            Some(r) => armar(nombres[orden], r, ahora),
+            None => desconocido(
+                nombres[orden],
+                "La revisión falló de forma inesperada.".to_owned(),
+                ahora,
+            ),
+        };
+        revisiones[orden] = Some(revision);
+    }
+
+    revisiones
+        .into_iter()
+        .enumerate()
+        .map(|(orden, revision)| {
+            revision.unwrap_or_else(|| {
+                desconocido(
+                    nombres[orden],
+                    format!(
+                        "Windows no contestó a tiempo (más de {} s).",
+                        limite.as_secs_f32()
+                    ),
+                    ahora,
+                )
+            })
+        })
+        .collect()
+}
+
+fn armar(
+    (id, nombre): (&'static str, &'static str),
+    resultado: Resultado,
+    ahora: SystemTime,
+) -> Revision {
     let Resultado {
         estado,
         explicacion,
         detalle,
-    } = control.revisar();
+    } = resultado;
     Revision {
-        id: control.id(),
-        nombre: control.nombre(),
+        id,
+        nombre,
         estado,
         explicacion,
         detalle,
         hora_unix_ms: hora_unix_ms(ahora),
     }
+}
+
+fn desconocido(ojo: (&'static str, &'static str), motivo: String, ahora: SystemTime) -> Revision {
+    let resultado = Resultado {
+        estado: Estado::Desconocido {
+            motivo: motivo.clone(),
+        },
+        explicacion: format!("No se pudo saber cómo está. {motivo}"),
+        detalle: Vec::new(),
+    };
+    armar(ojo, resultado, ahora)
 }
 
 fn hora_unix_ms(hora: SystemTime) -> Option<u64> {
@@ -84,8 +177,6 @@ fn hora_unix_ms(hora: SystemTime) -> Option<u64> {
 
 #[cfg(test)]
 mod pruebas {
-    use std::time::Duration;
-
     use super::*;
 
     struct DePrueba(Resultado);
@@ -153,5 +244,100 @@ mod pruebas {
             .collect();
         assert_eq!(revisiones.len(), 1);
         assert_eq!(revisiones[0].estado, Estado::Mal);
+    }
+
+    struct Lento(Duration);
+
+    impl Control for Lento {
+        fn id(&self) -> &'static str {
+            "lento"
+        }
+        fn nombre(&self) -> &'static str {
+            "Control lento"
+        }
+        fn revisar(&self) -> Resultado {
+            thread::sleep(self.0);
+            resultado(Estado::Bien)
+        }
+    }
+
+    struct Roto;
+
+    impl Control for Roto {
+        fn id(&self) -> &'static str {
+            "roto"
+        }
+        fn nombre(&self) -> &'static str {
+            "Control roto"
+        }
+        fn revisar(&self) -> Resultado {
+            panic!("falla simulada")
+        }
+    }
+
+    fn es_desconocido(r: &Revision) -> bool {
+        matches!(r.estado, Estado::Desconocido { .. })
+    }
+
+    #[test]
+    fn todos_juntos_respetan_el_orden() {
+        let ojos: Vec<Box<dyn Control>> = vec![
+            Box::new(DePrueba(resultado(Estado::Mal))),
+            Box::new(Lento(Duration::from_millis(50))),
+            Box::new(DePrueba(resultado(Estado::Atencion))),
+        ];
+        let r = revisar_todos(ojos, UNIX_EPOCH, Duration::from_secs(5));
+        let estados: Vec<_> = r.iter().map(|x| x.estado.clone()).collect();
+        assert_eq!(estados, vec![Estado::Mal, Estado::Bien, Estado::Atencion]);
+        assert_eq!(r[1].id, "lento");
+    }
+
+    #[test]
+    fn corren_a_la_vez_y_no_uno_tras_otro() {
+        let ojos: Vec<Box<dyn Control>> = (0..4)
+            .map(|_| Box::new(Lento(Duration::from_millis(300))) as Box<dyn Control>)
+            .collect();
+        let inicio = Instant::now();
+        let r = revisar_todos(ojos, UNIX_EPOCH, Duration::from_secs(5));
+        assert!(r.iter().all(|x| x.estado == Estado::Bien));
+        // Uno tras otro serían 1,2 s.
+        assert!(inicio.elapsed() < Duration::from_millis(1_000));
+    }
+
+    #[test]
+    fn el_que_tarda_queda_desconocido_y_los_demas_siguen() {
+        let ojos: Vec<Box<dyn Control>> = vec![
+            Box::new(Lento(Duration::from_secs(3))),
+            Box::new(DePrueba(resultado(Estado::Bien))),
+        ];
+        let inicio = Instant::now();
+        let r = revisar_todos(ojos, UNIX_EPOCH, Duration::from_millis(200));
+        assert!(inicio.elapsed() < Duration::from_secs(2));
+        assert!(es_desconocido(&r[0]));
+        assert_eq!(r[0].id, "lento");
+        assert_eq!(r[0].nombre, "Control lento");
+        assert!(r[0].explicacion.contains("no contestó a tiempo"));
+        assert_eq!(r[1].estado, Estado::Bien);
+    }
+
+    #[test]
+    fn el_que_se_rompe_queda_desconocido_y_los_demas_siguen() {
+        let ojos: Vec<Box<dyn Control>> = vec![
+            Box::new(DePrueba(resultado(Estado::Atencion))),
+            Box::new(Roto),
+        ];
+        let inicio = Instant::now();
+        let r = revisar_todos(ojos, UNIX_EPOCH, Duration::from_secs(5));
+        // No espera hasta el límite para darlo por roto.
+        assert!(inicio.elapsed() < Duration::from_secs(2));
+        assert_eq!(r[0].estado, Estado::Atencion);
+        assert!(es_desconocido(&r[1]));
+        assert_eq!(r[1].id, "roto");
+        assert_ne!(r[1].estado, Estado::Bien);
+    }
+
+    #[test]
+    fn sin_controles_no_hay_revisiones() {
+        assert!(revisar_todos(Vec::new(), UNIX_EPOCH, Duration::from_secs(1)).is_empty());
     }
 }

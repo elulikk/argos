@@ -66,7 +66,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "argos"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "argos-nucleo",
  "argos-windows",
@@ -83,14 +83,14 @@ dependencies = [
 
 [[package]]
 name = "argos-nucleo"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "argos-windows"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "argos-nucleo",
  "log",

@@ -3,13 +3,16 @@
 
 mod actualizador;
 
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use argos_nucleo::antivirus::Antivirus;
 use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::firewall::Firewall;
 use argos_nucleo::Identidad;
 use tauri::{AppHandle, Manager};
+
+/// Cuánto se espera a cada ojo. Si Windows no contesta antes, ese ojo queda «no se sabe» y los demás siguen.
+const LIMITE_POR_REVISION: Duration = Duration::from_secs(15);
 
 #[tauri::command]
 fn identidad() -> Identidad {
@@ -29,14 +32,11 @@ fn controles() -> Vec<Box<dyn Control>> {
     ]
 }
 
-/// Revisa todos los controles. Corre aparte para no trabar la ventana mientras Windows contesta.
+/// Revisa todos los controles a la vez. Corre aparte para no trabar la ventana mientras Windows contesta.
 #[tauri::command]
 async fn revisar() -> Result<Vec<Revision>, String> {
     let revisiones = tauri::async_runtime::spawn_blocking(|| {
-        controles()
-            .iter()
-            .map(|c| control::revisar(c.as_ref(), SystemTime::now()))
-            .collect::<Vec<_>>()
+        control::revisar_todos(controles(), SystemTime::now(), LIMITE_POR_REVISION)
     })
     .await
     .map_err(|error| {
