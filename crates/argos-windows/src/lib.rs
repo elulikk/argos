@@ -7,6 +7,7 @@
 
 pub mod acceso_remoto;
 pub mod antivirus;
+pub mod arranque;
 #[cfg(windows)]
 mod com;
 pub mod firewall;

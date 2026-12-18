@@ -4,6 +4,7 @@ use serde::Serialize;
 
 pub mod acceso_remoto;
 pub mod antivirus;
+pub mod arranque;
 pub mod control;
 pub mod firewall;
 pub mod novedades;
