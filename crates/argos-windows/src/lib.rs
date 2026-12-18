@@ -5,9 +5,12 @@
 
 #![allow(unsafe_code)]
 
+pub mod acceso_remoto;
 pub mod antivirus;
 #[cfg(windows)]
 mod com;
 pub mod firewall;
+#[cfg(windows)]
+mod registro;
 pub mod uac;
 pub mod windows_update;

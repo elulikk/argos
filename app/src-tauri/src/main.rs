@@ -5,6 +5,7 @@ mod actualizador;
 
 use std::time::{Duration, SystemTime};
 
+use argos_nucleo::acceso_remoto::AccesoRemoto;
 use argos_nucleo::antivirus::Antivirus;
 use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::firewall::Firewall;
@@ -33,6 +34,7 @@ fn controles() -> Vec<Box<dyn Control>> {
         Box::new(Firewall::new(argos_windows::firewall::leer)),
         Box::new(WindowsUpdate::new(argos_windows::windows_update::leer)),
         Box::new(ControlDeCuentas::new(argos_windows::uac::leer)),
+        Box::new(AccesoRemoto::new(argos_windows::acceso_remoto::leer)),
     ]
 }
 

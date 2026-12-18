@@ -6,6 +6,7 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+- ✨ Quinto control: Argos se fija si Escritorio remoto acepta conexiones y si sigue instalado SMBv1, un protocolo viejo para compartir archivos. Escritorio remoto prendido, o el cliente de SMBv1 instalado, es naranja; Escritorio remoto sin pedir identificarse antes, o el servidor de SMBv1 prendido, es rojo.
 - ✨ Cuarto control: Argos se fija si el Control de cuentas (UAC) está prendido y pregunta antes de dar permisos de administrador, y si tu usuario de todos los días es administrador. UAC apagado o que no pregunta es rojo; un usuario administrador, o el aviso sin oscurecer la pantalla, es naranja.
 - ✨ Tercer control: Argos se fija cuándo instaló Windows actualizaciones por última vez y si falta reiniciar. Más de 45 días sin actualizar, o un reinicio pendiente, lo marca en naranja; más de 90 días, en rojo.
 
