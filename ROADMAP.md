@@ -109,7 +109,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
 - [x] Integridad de memoria y arranque seguro.
 - [x] TPM: si hay uno, de qué versión y si está listo para usar. Probado en una PC sin TPM; el caso 2.0 queda
   cubierto por pruebas con respuestas simuladas hasta probarlo en una PC que lo tenga prendido.
-- [ ] Cifrado del disco. Si leerlo necesita administrador, el ojo lo dice y espera al servicio de la 0.10.
+- [x] Cifrado del disco (BitLocker del disco de Windows), sin administrador: se lee la misma propiedad que usa el
+  Explorador para el candado. Los otros discos y los pendrives quedan para más adelante.
 - [ ] Programas que arrancan con Windows, con su firma digital.
 - [ ] Resumen general: cuántos ojos abiertos hay y **qué conviene arreglar primero**.
 

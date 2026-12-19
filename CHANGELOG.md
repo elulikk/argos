@@ -6,6 +6,11 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.6.0] — 2026-12-19 · Cifrado del disco
+
+- ✨ Octavo control: Argos se fija si el disco donde está Windows está cifrado con BitLocker, para que quien se lleve la PC o saque el disco no pueda leer tus archivos. Cifrado es verde; sin cifrar, cifrándose, con la protección suspendida o con el cifrado sin activar es naranja, con qué hacer. No pide administrador.
+- 🔧 Los números de versión ahora siguen al roadmap: esta es la primera de la etapa «0.6 — Más ojos».
+
 ## [0.5.3] — 2026-12-19 · TPM
 
 - ✨ Séptimo control: Argos se fija si la PC tiene un TPM, el chip que guarda las claves de Windows Hello y del cifrado del disco para que no se puedan copiar. Un TPM 2.0 habilitado es verde; si Windows no encuentra ninguno (suele estar apagado en el firmware, como «PTT» o «fTPM»), si es un 1.2 viejo, si está deshabilitado o bloqueado por intentos fallidos, es naranja, con qué hacer.

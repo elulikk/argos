@@ -82,7 +82,7 @@ export function Inicio({ revisado }: PropsDePantalla) {
   return (
     <>
       <h1>Inicio</h1>
-      <p className="suave">Por ahora Argos mira el antivirus, el firewall, Windows Update, el Control de cuentas, el acceso remoto (Escritorio remoto y SMBv1), la integridad de memoria, el arranque seguro y el TPM. Los demás controles se van a ir sumando de a uno.</p>
+      <p className="suave">Por ahora Argos mira el antivirus, el firewall, Windows Update, el Control de cuentas, el acceso remoto (Escritorio remoto y SMBv1), la integridad de memoria, el arranque seguro, el TPM y el cifrado del disco. Los demás controles se van a ir sumando de a uno.</p>
 
       <section aria-labelledby="titulo-pc">
         <div className="encabezado-revision">
