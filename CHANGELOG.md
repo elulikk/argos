@@ -6,6 +6,10 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.5.2] — 2026-12-19 · En vivo
+
+- ✨ En vivo: con la ventana abierta, los ojos se actualizan solos cuando Windows avisa un cambio (se apaga el firewall, cambia el antivirus, termina una actualización, se toca el Escritorio remoto). Lo que Windows no avisa se revisa igual cada 5 minutos y cada vez que volvés a la ventana. En Inicio ves si está andando y cuál fue el último aviso.
+
 ## [0.5.1] — 2026-12-19 · Cuatro ojos más
 
 - ✨ Sexto control: Argos se fija si están prendidas la integridad de memoria (no deja entrar drivers malos o modificados al corazón de Windows) y el arranque seguro (que nada se cuele antes de que arranque Windows). Si alguna está apagada, o la PC arranca en modo BIOS heredado, lo marca en naranja con cómo prenderla.

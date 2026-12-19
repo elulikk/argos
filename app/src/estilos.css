@@ -193,6 +193,26 @@ body {
   gap: 1rem;
 }
 
+.en-vivo {
+  max-width: 44rem;
+  margin: 0.5rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.en-vivo p {
+  margin: 0;
+}
+
+.en-vivo span[aria-hidden] {
+  color: var(--bien);
+}
+
+.en-vivo.apagado span[aria-hidden] {
+  color: var(--desconocido);
+}
+
 .encabezado-revision h2 {
   margin: 0;
   font-size: 1.125rem;

@@ -11,7 +11,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
-- [ ] **0.5 · Publicar la 0.5.0 y la 0.5.1:** la 0.5.1 suma los cuatro ojos ya hechos de la 0.6. Faltan las
+- [x] **0.5 · Publicar la 0.5.0 y la 0.5.1:** la 0.5.1 suma los cuatro ojos ya hechos de la 0.6. Faltan las
   etiquetas `v0.5.0` (en el commit «Argos 0.5.0») y `v0.5.1`, y que los Argos instalados la reciban solos.
 
 ---
@@ -88,6 +88,15 @@ byte cambiado.
 **Listo cuando:** sumar este control no obligó a tocar el código del primero. ✔ El ojo del antivirus y el contrato
 común quedaron igual; solo se sacó a un archivo compartido el arranque de COM que usan los dos lectores de Windows.
 
+### 0.5.2 — En vivo (adelantada a pedido del dueño)
+- [x] Con la ventana abierta, los ojos se actualizan solos cuando Windows avisa un cambio: registro del firewall,
+  Windows Update, UAC, Escritorio remoto y SMBv1, arranque; Centro de seguridad para el antivirus. Sin administrador.
+- [x] Respaldo para lo que Windows no avisa: revisión cada 5 minutos y al volver a la ventana.
+- [x] La ventana dice si «en vivo» está andando, qué escucha y el último aviso.
+
+**Listo cuando:** prender o apagar el firewall con Argos abierto cambia el ojo sin tocar «Revisar ahora». La prueba
+automática hace lo mismo con una clave propia y descartable del usuario; la del firewall queda para la PC del dueño.
+
 ### 0.6 — Más ojos
 Uno por vez, cada uno con su commit y sus pruebas.
 - [x] Windows Update: última actualización instalada y si falta reiniciar.
@@ -105,8 +114,6 @@ Uno por vez, cada uno con su commit y sus pruebas.
 - [ ] Guardar cada revisión en una base local.
 - [ ] «Qué cambió desde ayer»: programa de inicio nuevo, protección apagada.
 - [ ] Ícono en la bandeja y revisión periódica, con opción de arrancar con Windows.
-- [ ] En vivo: con la ventana abierta, los ojos se actualizan solos cuando Windows avisa un cambio (firewall, antivirus,
-  Windows Update, una tarea programada que terminó), sin tocar «Revisar ahora».
 - [ ] Notificación solo cuando algo empeora.
 - [ ] Exportar un informe, con opción de ocultar nombre de usuario y de PC.
 

@@ -1,10 +1,22 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useActualizacion } from "./actualizacion";
 import { BarraDeEstado } from "./BarraDeEstado";
 import { Menu } from "./Menu";
 import { PANTALLAS, type IdPantalla } from "./pantallas";
-import { traducir, type Identidad, type Revisado, type Revision, type RevisionDelMotor } from "./tipos";
+import {
+  traducir,
+  type AvisoEnVivo,
+  type EstadoEnVivo,
+  type Identidad,
+  type Revisado,
+  type Revision,
+  type RevisionDelMotor,
+} from "./tipos";
+
+/** Por si algún cambio no llega como aviso de Windows: con la ventana abierta, se revisa igual cada tanto. */
+const REVISION_DE_RESPALDO_MS = 5 * 60 * 1000;
 
 export function App() {
   const [actual, setActual] = useState<IdPantalla>("inicio");
@@ -17,8 +29,20 @@ export function App() {
   const [errorRevision, setErrorRevision] = useState<string | null>(null);
   const [ultima, setUltima] = useState<number | null>(null);
 
-  const revisar = useCallback(() => {
-    setRevisando(true);
+  const [enVivo, setEnVivo] = useState<EstadoEnVivo | null>(null);
+  const [ultimoAviso, setUltimoAviso] = useState<AvisoEnVivo | null>(null);
+  // Si llega un aviso mientras se revisa, se revisa una vez más al terminar, para no perder el cambio.
+  const enCurso = useRef(false);
+  const otraVez = useRef(false);
+
+  /** `silenciosa`: la pide «en vivo» o el respaldo, no la persona; no muestra «Revisando…». */
+  const revisarCon = useCallback((silenciosa: boolean) => {
+    if (enCurso.current) {
+      otraVez.current = true;
+      return;
+    }
+    enCurso.current = true;
+    if (!silenciosa) setRevisando(true);
     invoke<RevisionDelMotor[]>("revisar")
       .then((r) => {
         setRevisiones(r.map(traducir));
@@ -26,18 +50,46 @@ export function App() {
         setUltima(Date.now());
       })
       .catch((e: unknown) => setErrorRevision(String(e)))
-      .finally(() => setRevisando(false));
+      .finally(() => {
+        enCurso.current = false;
+        setRevisando(false);
+        if (otraVez.current) {
+          otraVez.current = false;
+          revisarCon(true);
+        }
+      });
   }, []);
+  const revisar = useCallback(() => revisarCon(false), [revisarCon]);
 
   useEffect(() => {
     invoke<Identidad>("identidad")
       .then(setIdentidad)
       .catch((e: unknown) => setError(String(e)));
+    invoke<EstadoEnVivo>("estado_en_vivo")
+      .then(setEnVivo)
+      .catch((e: unknown) => setEnVivo({ activo: false, ojos: [], fallas: [String(e)] }));
     revisar();
   }, [revisar]);
 
+  useEffect(() => {
+    const dejar = listen<string[]>("cambio-en-windows", (evento) => {
+      setUltimoAviso({ ojos: evento.payload, hora: Date.now() });
+      revisarCon(true);
+    });
+    const respaldo = window.setInterval(() => revisarCon(true), REVISION_DE_RESPALDO_MS);
+    const alVolver = () => {
+      if (document.visibilityState === "visible") revisarCon(true);
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      dejar.then((f) => f()).catch((e: unknown) => console.warn("No se pudo dejar de escuchar «en vivo»", e));
+      window.clearInterval(respaldo);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, [revisarCon]);
+
   const actualizacion = useActualizacion();
-  const revisado: Revisado = { revisiones, revisando, error: errorRevision, ultima, revisar };
+  const revisado: Revisado = { revisiones, revisando, error: errorRevision, ultima, revisar, enVivo, ultimoAviso };
 
   function elegir(id: IdPantalla) {
     setActual(id);

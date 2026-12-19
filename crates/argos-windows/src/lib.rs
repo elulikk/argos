@@ -14,4 +14,5 @@ pub mod firewall;
 #[cfg(windows)]
 mod registro;
 pub mod uac;
+pub mod vigilante;
 pub mod windows_update;

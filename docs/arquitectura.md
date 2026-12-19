@@ -82,6 +82,7 @@ Los errores de lectura se convierten en `Desconocido` con su motivo. Cada contro
 |---|---|---|
 | Antivirus | Centro de seguridad de Windows (`WscGetSecurityProviderHealth`) | No |
 | Firewall | `INetFwPolicy2` | No |
+| En vivo (avisos de cambio) | `RegNotifyChangeKeyValue` y `WscRegisterForChanges` | No |
 | Cifrado de disco | `Win32_EncryptableVolume` | Sí |
 | Señuelo modificado o borrado | `ReadDirectoryChangesW` | No |
 | Señuelo **abierto** | Auditoría de archivos, evento de seguridad 4663 | Sí |

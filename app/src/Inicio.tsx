@@ -1,5 +1,5 @@
 import { Ojo } from "./Ojo";
-import { horaCorta, type Estado, type PropsDePantalla, type Revision } from "./tipos";
+import { horaCorta, type Estado, type PropsDePantalla, type Revisado, type Revision } from "./tipos";
 
 type Muestra = { nombre: string; estado: Estado; resumen: string; motivo?: string };
 
@@ -39,6 +39,44 @@ function Control({ r }: { r: Revision }) {
   );
 }
 
+/** El nombre del ojo para mostrar, o su id si todavía no se revisó. */
+function nombreDe(id: string, revisiones: Revision[] | null): string {
+  return revisiones?.find((r) => r.id === id)?.nombre ?? id;
+}
+
+/** Dice si Argos está escuchando los avisos de Windows y cuál fue el último. */
+function EnVivo({ revisado }: { revisado: Revisado }) {
+  const { enVivo, ultimoAviso, revisiones } = revisado;
+  if (enVivo === null) return null;
+  if (!enVivo.activo) {
+    return (
+      <p className="en-vivo apagado">
+        <span aria-hidden="true">○</span> En vivo apagado: {enVivo.fallas.join(" ")} Igual se revisa sola cada 5 minutos
+        mientras la ventana está abierta.
+      </p>
+    );
+  }
+  const aviso = ultimoAviso
+    ? ` Último aviso: ${ultimoAviso.ojos.map((o) => nombreDe(o, revisiones)).join(", ")}, a las ${horaCorta(ultimoAviso.hora)}.`
+    : "";
+  return (
+    <div className="en-vivo">
+      <p>
+        <span aria-hidden="true">●</span> En vivo: los ojos se actualizan solos cuando Windows avisa un cambio.{aviso}
+      </p>
+      <details className="detalle">
+        <summary>Qué escucha</summary>
+        <p className="suave">
+          Avisos del registro de Windows y del Centro de seguridad para: {enVivo.ojos.map((o) => nombreDe(o, revisiones)).join(", ")}.
+          Lo que no avisa Windows (por ejemplo, si cambian los administradores) se revisa igual cada 5 minutos y cada
+          vez que volvés a la ventana.
+        </p>
+        {enVivo.fallas.length > 0 && <p className="suave">No se pudo escuchar: {enVivo.fallas.join("; ")}.</p>}
+      </details>
+    </div>
+  );
+}
+
 export function Inicio({ revisado }: PropsDePantalla) {
   const { revisiones, revisando, error, ultima, revisar } = revisado;
   return (
@@ -60,6 +98,7 @@ export function Inicio({ revisado }: PropsDePantalla) {
               ? "Todavía no se revisó."
               : `Última revisión: ${horaCorta(ultima)}.`}
         </p>
+        <EnVivo revisado={revisado} />
         {error && (
           <p role="alert">
             No se pudo terminar la revisión: {error}. Probá de nuevo con «Revisar ahora».

@@ -62,7 +62,17 @@ export type Revisado = {
   /** Cuándo terminó la última revisión, en milisegundos desde 1970. */
   ultima: number | null;
   revisar: () => void;
+  /** Si Argos escucha los avisos de Windows. `null` mientras el motor no contestó. */
+  enVivo: EstadoEnVivo | null;
+  /** El último aviso de Windows que hizo revisar. */
+  ultimoAviso: AvisoEnVivo | null;
 };
+
+/** Lo que contesta el motor sobre «en vivo». */
+export type EstadoEnVivo = { activo: boolean; ojos: string[]; fallas: string[] };
+
+/** Qué ojos avisó Windows que cambiaron, y cuándo. */
+export type AvisoEnVivo = { ojos: string[]; hora: number };
 
 /** Lo que recibe cada pantalla. `identidad` es `null` mientras el motor no contestó. */
 export type PropsDePantalla = { identidad: Identidad | null; revisado: Revisado; actualizacion: Actualizacion };

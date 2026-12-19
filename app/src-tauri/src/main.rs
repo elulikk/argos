@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod actualizador;
+mod en_vivo;
 
 use std::time::{Duration, SystemTime};
 
@@ -43,11 +44,13 @@ fn controles() -> Vec<Box<dyn Control>> {
 /// Revisa todos los controles a la vez. Corre aparte para no trabar la ventana mientras Windows contesta.
 #[tauri::command]
 async fn revisar() -> Result<Vec<Revision>, String> {
+    en_vivo::silenciar_por(LIMITE_POR_REVISION * 2);
     let revisiones = tauri::async_runtime::spawn_blocking(|| {
         control::revisar_todos(controles(), SystemTime::now(), LIMITE_POR_REVISION)
     })
-    .await
-    .map_err(|error| {
+    .await;
+    en_vivo::revision_terminada();
+    let revisiones = revisiones.map_err(|error| {
         log::error!("La revisión se cortó antes de terminar: {error}");
         format!("La revisión se cortó antes de terminar: {error}")
     })?;
@@ -89,10 +92,12 @@ fn main() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(actualizador::Actualizador::new())
+        .manage(en_vivo::EnVivo::new())
         .invoke_handler(tauri::generate_handler![
             identidad,
             novedades,
             revisar,
+            en_vivo::estado_en_vivo,
             actualizador::estado_actualizacion,
             actualizador::buscar_actualizacion,
             actualizador::instalar_actualizacion
@@ -100,6 +105,7 @@ fn main() {
         .setup(|app| {
             log::info!("Argos {} abierto", argos_nucleo::identidad().version);
             actualizador::iniciar(app.handle());
+            en_vivo::iniciar(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!());
