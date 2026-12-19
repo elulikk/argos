@@ -6,6 +6,10 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.5.3] — 2026-12-19 · TPM
+
+- ✨ Séptimo control: Argos se fija si la PC tiene un TPM, el chip que guarda las claves de Windows Hello y del cifrado del disco para que no se puedan copiar. Un TPM 2.0 habilitado es verde; si Windows no encuentra ninguno (suele estar apagado en el firmware, como «PTT» o «fTPM»), si es un 1.2 viejo, si está deshabilitado o bloqueado por intentos fallidos, es naranja, con qué hacer.
+
 ## [0.5.2] — 2026-12-19 · En vivo
 
 - ✨ En vivo: con la ventana abierta, los ojos se actualizan solos cuando Windows avisa un cambio (se apaga el firewall, cambia el antivirus, termina una actualización, se toca el Escritorio remoto). Lo que Windows no avisa se revisa igual cada 5 minutos y cada vez que volvés a la ventana. En Inicio ves si está andando y cuál fue el último aviso.

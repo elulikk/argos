@@ -103,7 +103,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
 - [x] Control de cuentas (UAC) y si el usuario diario es administrador.
 - [x] Escritorio remoto y protocolos viejos (SMBv1).
 - [x] Integridad de memoria y arranque seguro.
-- [ ] TPM: si hay uno, de qué versión y si está listo para usar.
+- [x] TPM: si hay uno, de qué versión y si está listo para usar. Probado en una PC sin TPM; el caso 2.0 queda
+  cubierto por pruebas con respuestas simuladas hasta probarlo en una PC que lo tenga prendido.
 - [ ] Cifrado del disco. Si leerlo necesita administrador, el ojo lo dice y espera al servicio de la 0.10.
 - [ ] Programas que arrancan con Windows, con su firma digital.
 - [ ] Resumen general: cuántos ojos abiertos hay y **qué conviene arreglar primero**.

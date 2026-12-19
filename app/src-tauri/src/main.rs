@@ -11,6 +11,7 @@ use argos_nucleo::antivirus::Antivirus;
 use argos_nucleo::arranque::Arranque;
 use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::firewall::Firewall;
+use argos_nucleo::tpm::Tpm;
 use argos_nucleo::uac::ControlDeCuentas;
 use argos_nucleo::windows_update::WindowsUpdate;
 use argos_nucleo::Identidad;
@@ -38,6 +39,7 @@ fn controles() -> Vec<Box<dyn Control>> {
         Box::new(ControlDeCuentas::new(argos_windows::uac::leer)),
         Box::new(AccesoRemoto::new(argos_windows::acceso_remoto::leer)),
         Box::new(Arranque::new(argos_windows::arranque::leer)),
+        Box::new(Tpm::new(argos_windows::tpm::leer)),
     ]
 }
 

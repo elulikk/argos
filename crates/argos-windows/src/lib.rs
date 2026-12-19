@@ -13,6 +13,7 @@ mod com;
 pub mod firewall;
 #[cfg(windows)]
 mod registro;
+pub mod tpm;
 pub mod uac;
 pub mod vigilante;
 pub mod windows_update;

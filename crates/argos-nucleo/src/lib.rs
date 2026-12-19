@@ -8,6 +8,7 @@ pub mod arranque;
 pub mod control;
 pub mod firewall;
 pub mod novedades;
+pub mod tpm;
 pub mod uac;
 pub mod windows_update;
 
