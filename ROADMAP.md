@@ -25,6 +25,10 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 | 4 · Blindar | 0.14 – 0.16 | Sí, con vuelta atrás | Sí |
 | 5 · Publicar | 1.0 | — | — |
 
+**Números de versión:** cada versión publicada lleva el número de la etapa del roadmap en la que se trabaja. Los pasos
+de «0.6 — Más ojos» salen 0.6.0, 0.6.1…, y el primero de la 0.7 sale 0.7.0. Hasta la 0.5.3 se numeró una etapa atrás:
+la 0.5.1, la 0.5.2 y la 0.5.3 ya traían cosas de la 0.6.
+
 ---
 
 ## Etapa 0 · Cimientos
