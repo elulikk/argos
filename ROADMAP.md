@@ -11,8 +11,8 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
-- [ ] **0.5 · Publicar la 0.5.0:** está lista en `main` (versión subida y novedades pasadas). Falta la etiqueta:
-  `git tag v0.5.0` y `git push origin v0.5.0`, y que los Argos instalados la reciban solos.
+- [ ] **0.5 · Publicar la 0.5.0 y la 0.5.1:** la 0.5.1 suma los cuatro ojos ya hechos de la 0.6. Faltan las
+  etiquetas `v0.5.0` (en el commit «Argos 0.5.0») y `v0.5.1`, y que los Argos instalados la reciban solos.
 
 ---
 
@@ -105,6 +105,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
 - [ ] Guardar cada revisión en una base local.
 - [ ] «Qué cambió desde ayer»: programa de inicio nuevo, protección apagada.
 - [ ] Ícono en la bandeja y revisión periódica, con opción de arrancar con Windows.
+- [ ] En vivo: con la ventana abierta, los ojos se actualizan solos cuando Windows avisa un cambio (firewall, antivirus,
+  Windows Update, una tarea programada que terminó), sin tocar «Revisar ahora».
 - [ ] Notificación solo cuando algo empeora.
 - [ ] Exportar un informe, con opción de ocultar nombre de usuario y de PC.
 

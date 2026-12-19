@@ -6,6 +6,8 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.5.1] — 2026-12-19 · Cuatro ojos más
+
 - ✨ Sexto control: Argos se fija si están prendidas la integridad de memoria (no deja entrar drivers malos o modificados al corazón de Windows) y el arranque seguro (que nada se cuele antes de que arranque Windows). Si alguna está apagada, o la PC arranca en modo BIOS heredado, lo marca en naranja con cómo prenderla.
 - ✨ Quinto control: Argos se fija si Escritorio remoto acepta conexiones y si sigue instalado SMBv1, un protocolo viejo para compartir archivos. Escritorio remoto prendido, o el cliente de SMBv1 instalado, es naranja; Escritorio remoto sin pedir identificarse antes, o el servidor de SMBv1 prendido, es rojo.
 - ✨ Cuarto control: Argos se fija si el Control de cuentas (UAC) está prendido y pregunta antes de dar permisos de administrador, y si tu usuario de todos los días es administrador. UAC apagado o que no pregunta es rojo; un usuario administrador, o el aviso sin oscurecer la pantalla, es naranja.
