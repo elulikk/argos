@@ -42,7 +42,8 @@ npm ci
 npm run tauri build -- --no-bundle
 ```
 
-Queda en `target\release\argos.exe`. `tools\crear-acceso.ps1` pone el acceso directo en el escritorio, y
+Queda en `target\release\argos.exe`. `tools\crear-acceso.ps1` pone en el escritorio el acceso directo al Argos
+**instalado** (correrlo desde una terminal común, no desde un programa empaquetado), y
 `npm run tauri dev` (en `app`) lo abre recargando los cambios al guardar.
 
 ## Publicar una versión
