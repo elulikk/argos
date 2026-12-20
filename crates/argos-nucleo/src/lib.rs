@@ -9,6 +9,7 @@ pub mod cifrado;
 pub mod control;
 pub mod firewall;
 pub mod novedades;
+pub mod programas_inicio;
 pub mod tpm;
 pub mod uac;
 pub mod windows_update;

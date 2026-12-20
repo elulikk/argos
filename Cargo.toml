@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/argos-nucleo", "crates/argos-windows", "app/src-tauri"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 authors = ["Tiniebla Studio"]
 license = "MIT"

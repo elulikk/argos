@@ -12,6 +12,7 @@ use argos_nucleo::arranque::Arranque;
 use argos_nucleo::cifrado::Cifrado;
 use argos_nucleo::control::{self, Control, Revision};
 use argos_nucleo::firewall::Firewall;
+use argos_nucleo::programas_inicio::ProgramasInicio;
 use argos_nucleo::tpm::Tpm;
 use argos_nucleo::uac::ControlDeCuentas;
 use argos_nucleo::windows_update::WindowsUpdate;
@@ -42,6 +43,7 @@ fn controles() -> Vec<Box<dyn Control>> {
         Box::new(Arranque::new(argos_windows::arranque::leer)),
         Box::new(Tpm::new(argos_windows::tpm::leer)),
         Box::new(Cifrado::new(argos_windows::cifrado::leer)),
+        Box::new(ProgramasInicio::new(argos_windows::programas_inicio::leer)),
     ]
 }
 

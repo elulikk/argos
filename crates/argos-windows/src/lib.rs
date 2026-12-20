@@ -13,6 +13,9 @@ pub mod cifrado;
 mod com;
 pub mod firewall;
 #[cfg(windows)]
+mod firma;
+pub mod programas_inicio;
+#[cfg(windows)]
 mod registro;
 pub mod tpm;
 pub mod uac;

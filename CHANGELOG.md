@@ -6,6 +6,10 @@ La app lee este archivo para mostrar la pantalla «Novedades».
 
 ## [Sin publicar]
 
+## [0.6.1] — 2026-12-20 · Programas que arrancan con Windows
+
+- ✨ Noveno control: Argos mira qué programas arrancan solos con Windows (el registro y las carpetas de Inicio) y si cada uno tiene una firma digital válida que diga quién lo hizo. Todo firmado es verde; un programa sin firma, o que arranca un script, es naranja; una firma rota (el archivo cambió después de firmarse) es rojo. Lo que apagaste en el Administrador de tareas no cuenta. En el detalle técnico está la lista completa, con quién firmó cada uno. No pide administrador ni va a internet.
+
 ## [0.6.0] — 2026-12-19 · Cifrado del disco
 
 - ✨ Octavo control: Argos se fija si el disco donde está Windows está cifrado con BitLocker, para que quien se lleve la PC o saque el disco no pueda leer tus archivos. Cifrado es verde; sin cifrar, cifrándose, con la protección suspendida o con el cifrado sin activar es naranja, con qué hacer. No pide administrador.

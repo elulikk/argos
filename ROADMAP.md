@@ -111,7 +111,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
   cubierto por pruebas con respuestas simuladas hasta probarlo en una PC que lo tenga prendido.
 - [x] Cifrado del disco (BitLocker del disco de Windows), sin administrador: se lee la misma propiedad que usa el
   Explorador para el candado. Los otros discos y los pendrives quedan para más adelante.
-- [ ] Programas que arrancan con Windows, con su firma digital.
+- [x] Programas que arrancan con Windows, con su firma digital (también la de catálogo de Windows). Las tareas
+  programadas y los servicios quedan para más adelante.
 - [ ] Resumen general: cuántos ojos abiertos hay y **qué conviene arreglar primero**.
 
 **Listo cuando:** la pantalla de Inicio contesta «¿cómo está mi PC?» en cinco segundos.
