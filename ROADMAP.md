@@ -11,8 +11,6 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
-- [x] **0.5 · Publicar la 0.5.0 y la 0.5.1:** la 0.5.1 suma los cuatro ojos ya hechos de la 0.6. Faltan las
-  etiquetas `v0.5.0` (en el commit «Argos 0.5.0») y `v0.5.1`, y que los Argos instalados la reciban solos.
 
 ---
 
@@ -118,9 +116,12 @@ Uno por vez, cada uno con su commit y sus pruebas.
 **Listo cuando:** la pantalla de Inicio contesta «¿cómo está mi PC?» en cinco segundos.
 
 ### 0.7 — Memoria y bandeja
-- [ ] Guardar cada revisión en una base local.
+- [ ] Base local, motor: guardar una revisión y volver a leerla, con pruebas (archivo que falta, dañado o de otra versión).
+- [ ] Base local, conectada: cada revisión de la ventana queda guardada, con un límite para que no crezca sin fin.
 - [ ] «Qué cambió desde ayer»: programa de inicio nuevo, protección apagada.
-- [ ] Ícono en la bandeja y revisión periódica, con opción de arrancar con Windows.
+- [ ] Ícono en la bandeja: cerrar la ventana deja Argos ahí, y desde el ícono se abre o se cierra del todo.
+- [ ] Revisión periódica con la ventana cerrada.
+- [ ] Opción de arrancar con Windows, apagada de fábrica, y que al apagarla no deje rastro.
 - [ ] Notificación solo cuando algo empeora.
 - [ ] Exportar un informe, con opción de ocultar nombre de usuario y de PC.
 
