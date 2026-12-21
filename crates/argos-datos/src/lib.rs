@@ -17,6 +17,11 @@ const MARCA: i32 = 0x4152_4753;
 /// Versión de las tablas. Sube cuando cambian, junto con el paso que lleve lo guardado a la nueva.
 const VERSION: i32 = 1;
 
+/// Cuántas revisiones se guardan. Con la ventana abierta hay una cada 5 minutos, más las que dispara un aviso de
+/// Windows: 2000 son alrededor de una semana sin cerrarla nunca. Se cuenta por cantidad y no por fecha para que un
+/// reloj mal puesto no borre el historial.
+const MAXIMO: u32 = 2000;
+
 const TABLAS: &str = "
 CREATE TABLE revisiones (id INTEGER PRIMARY KEY AUTOINCREMENT) STRICT;
 CREATE TABLE controles (
@@ -117,7 +122,13 @@ impl Base {
     }
 
     /// Guarda una revisión completa, con sus controles en orden. O queda entera, o no queda nada.
+    ///
+    /// Si ya hay [`MAXIMO`], se van las más viejas. El archivo reusa ese lugar, así que deja de crecer.
     pub fn guardar(&mut self, revisiones: &[Revision]) -> Result<(), Falla> {
+        self.guardar_hasta(revisiones, MAXIMO)
+    }
+
+    fn guardar_hasta(&mut self, revisiones: &[Revision], maximo: u32) -> Result<(), Falla> {
         let tx = self
             .conexion
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -146,6 +157,12 @@ impl Base {
                 ])?;
             }
         }
+        // Los controles de cada revisión borrada se van con ella (ON DELETE CASCADE).
+        tx.execute(
+            "DELETE FROM revisiones
+             WHERE id <= (SELECT id FROM revisiones ORDER BY id DESC LIMIT 1 OFFSET ?1)",
+            [maximo],
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -357,6 +374,66 @@ mod pruebas {
         let leida = base.ultima().unwrap().unwrap();
         assert_eq!(leida.len(), 1);
         assert_eq!(leida[0].id, "uac");
+    }
+
+    fn contar(base: &Base, tabla: &str) -> i64 {
+        base.conexion
+            .query_row(&format!("SELECT count(*) FROM {tabla}"), [], |f| f.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn pasado_el_limite_se_van_las_mas_viejas_con_sus_controles() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        let revision = [r("tpm", Estado::Bien), r("uac", Estado::Bien)];
+        for _ in 0..3 {
+            base.guardar_hasta(&revision, 3).unwrap();
+        }
+        assert_eq!(contar(&base, "revisiones"), 3);
+
+        base.guardar_hasta(&[r("firewall", Estado::Mal)], 3)
+            .unwrap();
+        assert_eq!(contar(&base, "revisiones"), 3);
+        assert_eq!(contar(&base, "controles"), 2 + 2 + 1);
+        let primera: i64 = base
+            .conexion
+            .query_row("SELECT min(id) FROM revisiones", [], |f| f.get(0))
+            .unwrap();
+        assert_eq!(primera, 2);
+        assert_eq!(base.ultima().unwrap().unwrap()[0].id, "firewall");
+    }
+
+    #[test]
+    fn con_el_limite_el_archivo_deja_de_crecer() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        let revision = [r("tpm", Estado::Bien), r("uac", no_se())];
+        for _ in 0..50 {
+            base.guardar_hasta(&revision, 20).unwrap();
+        }
+        let antes = fs::metadata(&ruta).unwrap().len();
+        for _ in 0..200 {
+            base.guardar_hasta(&revision, 20).unwrap();
+        }
+        let despues = fs::metadata(&ruta).unwrap().len();
+        // Una página de margen por cómo se acomodan las filas; sin límite sería varias veces más grande.
+        assert!(despues <= antes + 4096, "{antes} -> {despues}");
+    }
+
+    #[test]
+    fn si_no_se_puede_borrar_lo_viejo_no_se_pierde_nada() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        base.guardar_hasta(&[r("uac", Estado::Bien)], 1).unwrap();
+        tocar(
+            &ruta,
+            "CREATE TRIGGER corta BEFORE DELETE ON revisiones
+             BEGIN SELECT RAISE(ABORT, 'prueba'); END;",
+        );
+        assert!(base.guardar_hasta(&[r("tpm", Estado::Mal)], 1).is_err());
+        assert_eq!(contar(&base, "revisiones"), 1);
+        assert_eq!(base.ultima().unwrap().unwrap()[0].id, "uac");
     }
 
     #[test]
