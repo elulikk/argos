@@ -11,6 +11,8 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
 
 - [ ] **0.4 · Clave de firma:** guardar una copia de `argos.key` (está en la carpeta `.tauri` de tu usuario) fuera de
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
+- [ ] **0.6 · Resumen general:** está a medio hacer en la carpeta del proyecto, sin subir. Terminarlo, o decir que lo
+  termine la tarea diaria, que no toca cambios ajenos. Es lo único que falta para cerrar la 0.6.
 
 ---
 
@@ -116,7 +118,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
 **Listo cuando:** la pantalla de Inicio contesta «¿cómo está mi PC?» en cinco segundos.
 
 ### 0.7 — Memoria y bandeja
-- [ ] Base local, motor: guardar una revisión y volver a leerla, con pruebas (archivo que falta, dañado o de otra versión).
+- [x] Base local, motor: guardar una revisión y volver a leerla, con pruebas (archivo que falta, dañado o de otra versión).
+  Todavía no la usa la ventana.
 - [ ] Base local, conectada: cada revisión de la ventana queda guardada, con un límite para que no crezca sin fin.
 - [ ] «Qué cambió desde ayer»: programa de inicio nuevo, protección apagada.
 - [ ] Ícono en la bandeja: cerrar la ventana deja Argos ahí, y desde el ícono se abre o se cierra del todo.

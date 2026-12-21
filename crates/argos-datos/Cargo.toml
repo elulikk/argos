@@ -1,0 +1,20 @@
+[package]
+name = "argos-datos"
+description = "La memoria de Argos: guarda las revisiones en un archivo de la propia PC"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+argos-nucleo = { path = "../argos-nucleo" }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
+serde_json = "1"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile = "3"

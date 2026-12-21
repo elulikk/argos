@@ -34,6 +34,7 @@ Argos/
   Cargo.toml               workspace de Rust
   crates/
     argos-nucleo/          contrato de los controles, estados, resumen. Sin Windows: se prueba en cualquier lado
+    argos-datos/           la memoria: guarda las revisiones en SQLite y las vuelve a leer. Sin Windows
     argos-windows/         lectura y cambios reales con las API de Windows. Único lugar con `unsafe`
     argos-protocolo/       mensajes entre la ventana y el servicio (0.10)
     argos-servicio/        servicio de Windows (0.10)
