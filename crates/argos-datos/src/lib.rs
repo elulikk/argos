@@ -4,6 +4,8 @@
 //! estado inventado. Un archivo dañado, de otra versión o de otro programa no se modifica: qué hacer con él lo
 //! decide quien llama.
 
+pub mod cambios;
+
 use std::fmt;
 use std::path::Path;
 

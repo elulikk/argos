@@ -125,7 +125,10 @@ Uno por vez, cada uno con su commit y sus pruebas.
   fin.
 - [ ] Base local, conectada: cada revisión de la ventana queda guardada. Toca los mismos archivos que el resumen general
   de la 0.6: espera a que ese avance se suba (ver «Para el dueño»).
-- [ ] «Qué cambió desde ayer»: programa de inicio nuevo, protección apagada.
+- [x] Qué cambió, motor: comparar dos revisiones (protección que empeoró o mejoró, programa de inicio nuevo), sin
+  afirmar nada sobre lo que no se pudo leer. Todavía no lo usa la ventana.
+- [ ] Qué cambió, motor: sacar de la base la revisión de ayer para compararla con la de ahora.
+- [ ] «Qué cambió desde ayer» en la pantalla. Necesita la base conectada.
 - [ ] Ícono en la bandeja: cerrar la ventana deja Argos ahí, y desde el ícono se abre o se cierra del todo.
 - [ ] Revisión periódica con la ventana cerrada.
 - [ ] Opción de arrancar con Windows, apagada de fábrica, y que al apagarla no deje rastro.
