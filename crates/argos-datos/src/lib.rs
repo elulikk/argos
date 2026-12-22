@@ -179,10 +179,32 @@ impl Base {
                 |fila| fila.get(0),
             )
             .optional()?;
-        let Some(revision) = revision else {
-            return Ok(None);
-        };
+        revision.map(|r| self.leer(r)).transpose()
+    }
 
+    /// La revisión más nueva hecha antes de `limite_unix_ms`: con el comienzo del día de hoy, la última de ayer (o de
+    /// la última vez que se miró, si ayer no se abrió Argos). `None` si no hay ninguna tan vieja.
+    ///
+    /// Se ordena por la hora en que se hizo y no por cuándo se guardó: es la del control más nuevo. Una revisión sin
+    /// ninguna hora no se sabe de cuándo es, así que no se usa. Quien muestre la comparación tiene que decir de
+    /// cuándo es la revisión que volvió, porque puede ser de varios días atrás.
+    pub fn ultima_antes_de(&self, limite_unix_ms: u64) -> Result<Option<Vec<Guardado>>, Falla> {
+        // Un límite que no entra en el archivo es posterior a todo lo guardado.
+        let limite = i64::try_from(limite_unix_ms).unwrap_or(i64::MAX);
+        let revision: Option<i64> = self
+            .conexion
+            .query_row(
+                "SELECT revision FROM controles GROUP BY revision HAVING max(hora_unix_ms) < ?1
+                 ORDER BY max(hora_unix_ms) DESC, revision DESC LIMIT 1",
+                [limite],
+                |fila| fila.get(0),
+            )
+            .optional()?;
+        revision.map(|r| self.leer(r)).transpose()
+    }
+
+    /// Los controles de una revisión, en el orden original.
+    fn leer(&self, revision: i64) -> Result<Vec<Guardado>, Falla> {
         let mut consulta = self.conexion.prepare(
             "SELECT id, nombre, estado, motivo, explicacion, detalle, hora_unix_ms
              FROM controles WHERE revision = ?1 ORDER BY orden",
@@ -205,7 +227,7 @@ impl Base {
                     .map_err(|_| Falla::Daniada("hay una hora imposible".to_owned()))?,
             });
         }
-        Ok(Some(guardados))
+        Ok(guardados)
     }
 }
 
@@ -359,6 +381,74 @@ mod pruebas {
         let leida = base.ultima().unwrap().unwrap();
         assert_eq!(leida.len(), 1);
         assert_eq!(leida[0].estado, Estado::Mal);
+    }
+
+    fn a_las(id: &'static str, hora: Option<u64>) -> Revision {
+        Revision {
+            hora_unix_ms: hora,
+            ..r(id, Estado::Bien)
+        }
+    }
+
+    /// El id del primer control de la revisión que devuelve [`Base::ultima_antes_de`].
+    fn antes_de(base: &Base, limite: u64) -> Option<String> {
+        let revision = base.ultima_antes_de(limite).unwrap();
+        revision.map(|r| r[0].id.clone())
+    }
+
+    #[test]
+    fn la_de_ayer_es_la_ultima_anterior_al_comienzo_de_hoy() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        for (id, hora) in [("anteayer", 100), ("ayer", 200), ("hoy", 300)] {
+            base.guardar(&[a_las(id, Some(hora))]).unwrap();
+        }
+        assert_eq!(antes_de(&base, 250).as_deref(), Some("ayer"));
+        // La del límite justo ya es de hoy.
+        assert_eq!(antes_de(&base, 200).as_deref(), Some("anteayer"));
+        assert_eq!(antes_de(&base, u64::MAX).as_deref(), Some("hoy"));
+    }
+
+    #[test]
+    fn si_no_hay_ninguna_tan_vieja_no_se_inventa() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        assert_eq!(antes_de(&base, 1000), None);
+        base.guardar(&[a_las("hoy", Some(300))]).unwrap();
+        base.guardar(&[a_las("sin-hora", None)]).unwrap();
+        assert_eq!(antes_de(&base, 300), None);
+    }
+
+    #[test]
+    fn la_hora_de_una_revision_es_la_de_su_control_mas_nuevo() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        // Empezó antes del límite y terminó después: no es de ayer.
+        base.guardar(&[a_las("a", Some(90)), a_las("b", Some(110))])
+            .unwrap();
+        assert_eq!(antes_de(&base, 100), None);
+        // Un control sin hora no impide saber de cuándo es el resto.
+        base.guardar(&[a_las("c", None), a_las("d", Some(50))])
+            .unwrap();
+        assert_eq!(antes_de(&base, 100).as_deref(), Some("c"));
+    }
+
+    #[test]
+    fn manda_la_hora_y_no_el_orden_en_que_se_guardo() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        base.guardar(&[a_las("mas-nueva", Some(200))]).unwrap();
+        base.guardar(&[a_las("reloj-atrasado", Some(100))]).unwrap();
+        assert_eq!(antes_de(&base, 1000).as_deref(), Some("mas-nueva"));
+    }
+
+    #[test]
+    fn si_la_de_ayer_no_se_entiende_se_dice() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        base.guardar(&[a_las("ayer", Some(100))]).unwrap();
+        tocar(&ruta, "UPDATE controles SET estado = 'joya';");
+        assert!(matches!(base.ultima_antes_de(200), Err(Falla::Daniada(_))));
     }
 
     #[test]
