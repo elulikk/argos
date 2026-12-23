@@ -4,6 +4,7 @@
 //! estado inventado. Un archivo dañado, de otra versión o de otro programa no se modifica: qué hacer con él lo
 //! decide quien llama.
 
+pub mod aviso;
 pub mod cambios;
 pub mod informe;
 
