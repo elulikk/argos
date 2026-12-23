@@ -133,11 +133,13 @@ const ORIGENES: [Origen; 5] = [
     Origen::CarpetaEquipo,
 ];
 
-/// Si un dato del detalle es una entrada de arranque: su nombre termina con dónde está anotada.
-fn es_entrada(nombre: &str) -> bool {
-    ORIGENES
-        .iter()
-        .any(|o| nombre.ends_with(&format!(" ({})", o.texto())))
+/// Si un dato del detalle es una entrada de arranque (su nombre termina con dónde está anotada), la separa en el
+/// nombre propio y ese final.
+pub(crate) fn partir_entrada(nombre: &str) -> Option<(&str, String)> {
+    ORIGENES.iter().find_map(|o| {
+        let origen = format!(" ({})", o.texto());
+        nombre.strip_suffix(&origen).map(|propio| (propio, origen))
+    })
 }
 
 /// Si la lista de antes está entera: la lectura contestó (deja su «Nota») y no quedó ningún lugar sin leer.
@@ -157,7 +159,7 @@ fn programas_nuevos(viejo: &Guardado, nuevo: &Guardado) -> Vec<Cambio> {
     nuevo
         .detalle
         .iter()
-        .filter(|d| es_entrada(&d.nombre))
+        .filter(|d| partir_entrada(&d.nombre).is_some())
         .filter(|d| !d.valor.contains(" · apagado en el Administrador de tareas"))
         .filter(|d| !viejo.detalle.iter().any(|v| v.nombre == d.nombre))
         .map(|d| Cambio::ProgramaNuevo {

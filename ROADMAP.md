@@ -13,7 +13,7 @@ Lo que solo podés hacer vos. Lo demás sigue avanzando mientras tanto.
   la PC, en un pendrive o en tu nube. Si se pierde, los Argos instalados no pueden actualizarse más.
 - [ ] **0.6 · Resumen general:** está a medio hacer en la carpeta del proyecto, sin subir. Terminarlo, o decir que lo
   termine la tarea diaria, que no toca cambios ajenos. Es lo único que falta para cerrar la 0.6, y también frena
-  conectar la base local de la 0.7.
+  conectar la base local de la 0.7 y el botón para exportar el informe.
 
 ---
 
@@ -134,7 +134,10 @@ Uno por vez, cada uno con su commit y sus pruebas.
 - [ ] Revisión periódica con la ventana cerrada.
 - [ ] Opción de arrancar con Windows, apagada de fábrica, y que al apagarla no deje rastro.
 - [ ] Notificación solo cuando algo empeora.
-- [ ] Exportar un informe, con opción de ocultar nombre de usuario y de PC.
+- [x] Informe, motor: armar el texto de una revisión, con opción de ocultar nombre de usuario y de PC (si no se pudo
+  leer alguno, no se arma como oculto). Todavía no lo usa la ventana.
+- [ ] Exportar el informe desde la ventana: preguntarle a Windows los nombres, elegir si se ocultan y guardar el
+  archivo. Toca los mismos archivos que el resumen general de la 0.6 (ver «Para el dueño»).
 
 **Listo cuando:** se apaga el firewall con la ventana cerrada y Argos avisa.
 

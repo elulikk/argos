@@ -5,6 +5,7 @@
 //! decide quien llama.
 
 pub mod cambios;
+pub mod informe;
 
 use std::fmt;
 use std::path::Path;
