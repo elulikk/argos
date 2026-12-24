@@ -14,6 +14,7 @@ mod com;
 pub mod firewall;
 #[cfg(windows)]
 mod firma;
+pub mod nombres;
 pub mod programas_inicio;
 #[cfg(windows)]
 mod registro;

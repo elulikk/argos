@@ -18,6 +18,8 @@ pub enum Privacidad<'a> {
     Ocultar {
         usuario: Option<&'a str>,
         equipo: Option<&'a str>,
+        /// El nombre de red viejo (NetBIOS), que puede ser el completo cortado a 15 letras.
+        equipo_corto: Option<&'a str>,
     },
 }
 
@@ -62,9 +64,16 @@ pub fn armar(
 ) -> Result<String, FaltaNombre> {
     let nombres = match privacidad {
         Privacidad::MostrarTodo => None,
-        Privacidad::Ocultar { usuario, equipo } => Some((
+        Privacidad::Ocultar {
+            usuario,
+            equipo,
+            equipo_corto,
+        } => Some((
             conocido(usuario).ok_or(FaltaNombre::Usuario)?,
-            conocido(equipo).ok_or(FaltaNombre::Equipo)?,
+            [
+                conocido(equipo).ok_or(FaltaNombre::Equipo)?,
+                conocido(equipo_corto).ok_or(FaltaNombre::Equipo)?,
+            ],
         )),
     };
     // Cada dato va en un solo renglón: un valor con saltos de línea no puede fingir otra parte del informe.
@@ -72,7 +81,7 @@ pub fn armar(
         let renglon = texto.replace(|c: char| c.is_control(), " ");
         match nombres {
             None => renglon,
-            Some((usuario, equipo)) => ocultar(&renglon, usuario, equipo),
+            Some((usuario, equipos)) => ocultar(&renglon, usuario, equipos),
         }
     };
 
@@ -120,9 +129,11 @@ fn conocido(nombre: Option<&str>) -> Option<&str> {
 }
 
 /// Tapa, en este orden: las carpetas de usuario de las rutas, los identificadores de cuenta y los nombres sueltos.
-fn ocultar(texto: &str, usuario: &str, equipo: &str) -> String {
-    let texto = ocultar_cuentas(&ocultar_carpetas(texto));
-    let texto = ocultar_palabra(&texto, equipo, EQUIPO_OCULTO);
+fn ocultar(texto: &str, usuario: &str, equipos: [&str; 2]) -> String {
+    let mut texto = ocultar_cuentas(&ocultar_carpetas(texto));
+    for equipo in equipos {
+        texto = ocultar_palabra(&texto, equipo, EQUIPO_OCULTO);
+    }
     ocultar_palabra(&texto, usuario, USUARIO_OCULTO)
 }
 
@@ -237,6 +248,7 @@ mod pruebas {
     const OCULTAR: Privacidad<'static> = Privacidad::Ocultar {
         usuario: Some("ana"),
         equipo: Some("PC-DE-ANA"),
+        equipo_corto: Some("PC-DE-ANA"),
     };
 
     fn informe(revision: &[Guardado], privacidad: Privacidad<'_>) -> String {
@@ -279,13 +291,19 @@ mod pruebas {
 
     #[test]
     fn si_no_se_pudo_leer_un_nombre_no_hay_informe_oculto() {
-        for (usuario, equipo, falta) in [
-            (None, Some("PC-1"), FaltaNombre::Usuario),
-            (Some("  "), Some("PC-1"), FaltaNombre::Usuario),
-            (Some("ana"), None, FaltaNombre::Equipo),
-            (Some("ana"), Some(""), FaltaNombre::Equipo),
+        let pc = Some("PC-1");
+        for (usuario, equipo, equipo_corto, falta) in [
+            (None, pc, pc, FaltaNombre::Usuario),
+            (Some("  "), pc, pc, FaltaNombre::Usuario),
+            (Some("ana"), None, pc, FaltaNombre::Equipo),
+            (Some("ana"), Some(""), pc, FaltaNombre::Equipo),
+            (Some("ana"), pc, None, FaltaNombre::Equipo),
         ] {
-            let privacidad = Privacidad::Ocultar { usuario, equipo };
+            let privacidad = Privacidad::Ocultar {
+                usuario,
+                equipo,
+                equipo_corto,
+            };
             assert_eq!(armar(&[], None, privacidad), Err(falta));
         }
     }
@@ -309,9 +327,25 @@ mod pruebas {
     }
 
     #[test]
+    fn el_nombre_corto_de_la_pc_tambien_se_oculta() {
+        let privacidad = Privacidad::Ocultar {
+            usuario: Some("ana"),
+            equipo: Some("NOTEBOOK-DE-LA-CASA"),
+            equipo_corto: Some("NOTEBOOK-DE-LA-"),
+        };
+        let control = ojo(
+            Estado::Bien,
+            r"NOTEBOOK-DE-LA-\ana en notebook-de-la-casa.",
+            Vec::new(),
+        );
+        assert!(informe(&[control], privacidad)
+            .contains(r"(PC oculta)\(usuario oculto) en (PC oculta)."));
+    }
+
+    #[test]
     fn un_nombre_dentro_de_otra_palabra_no_se_toca() {
         assert_eq!(
-            ocultar("La ventana de Ana, ana_2 y anaranjado", "ana", "X-1"),
+            ocultar("La ventana de Ana, ana_2 y anaranjado", "ana", ["X-1"; 2]),
             "La ventana de (usuario oculto), (usuario oculto)_2 y anaranjado"
         );
     }
@@ -332,21 +366,21 @@ mod pruebas {
             (r"C:\Users\", r"C:\Users\"),
             (r"C:\Superusers\x", r"C:\Superusers\x"),
         ] {
-            assert_eq!(ocultar(ruta, "nadie", "X-1"), esperada);
+            assert_eq!(ocultar(ruta, "nadie", ["X-1"; 2]), esperada);
         }
     }
 
     #[test]
     fn los_identificadores_de_cuenta_se_ocultan() {
         assert_eq!(
-            ocultar("Tarea S-1-5-21-111-222-333-1001.", "nadie", "X-1"),
+            ocultar("Tarea S-1-5-21-111-222-333-1001.", "nadie", ["X-1"; 2]),
             "Tarea (cuenta oculta)."
         );
     }
 
     #[test]
     fn un_nombre_generico_no_arruina_las_frases_pero_en_la_ruta_se_oculta() {
-        let texto = ocultar(r"Tu usuario: C:\Users\Usuario\a.exe", "Usuario", "PC");
+        let texto = ocultar(r"Tu usuario: C:\Users\Usuario\a.exe", "Usuario", ["PC"; 2]);
         assert_eq!(texto, r"Tu usuario: C:\Users\(usuario oculto)\a.exe");
     }
 
@@ -360,6 +394,7 @@ mod pruebas {
         let privacidad = Privacidad::Ocultar {
             usuario: Some("este"),
             equipo: Some("X-1"),
+            equipo_corto: Some("X-1"),
         };
         assert!(informe(&[control], privacidad)
             .contains("  - Copia de (usuario oculto) (registro, este usuario): a\n"));

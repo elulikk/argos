@@ -141,8 +141,10 @@ Uno por vez, cada uno con su commit y sus pruebas.
   la revisión nueva. Necesita la base conectada y la bandeja.
 - [x] Informe, motor: armar el texto de una revisión, con opción de ocultar nombre de usuario y de PC (si no se pudo
   leer alguno, no se arma como oculto). Todavía no lo usa la ventana.
-- [ ] Exportar el informe desde la ventana: preguntarle a Windows los nombres, elegir si se ocultan y guardar el
-  archivo. Toca los mismos archivos que el resumen general de la 0.6 (ver «Para el dueño»).
+- [x] Informe, nombres: preguntarle a Windows el nombre de usuario y los de la PC (el completo y el corto de red), para
+  poder ocultarlos. Todavía no lo usa la ventana.
+- [ ] Exportar el informe desde la ventana: elegir si se ocultan los nombres y guardar el archivo. Toca los mismos
+  archivos que el resumen general de la 0.6 (ver «Para el dueño»).
 
 **Listo cuando:** se apaga el firewall con la ventana cerrada y Argos avisa.
 
