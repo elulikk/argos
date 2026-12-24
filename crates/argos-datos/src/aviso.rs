@@ -14,6 +14,9 @@ pub struct Aviso {
 
 /// Arma el aviso a partir de [`crate::cambios::comparar`], o `None` si nada empeoró.
 ///
+/// Para no perderse un empeoramiento con una lectura fallida en el medio, lo de «antes» tiene que ser
+/// [`crate::Base::ultimo_conocido`] y no la revisión anterior.
+///
 /// Si empeoró una sola cosa se explica; si fueron varias se nombran, en el orden en que llegan (lo peor primero).
 pub fn armar(cambios: &[Cambio]) -> Option<Aviso> {
     let peores: Vec<(&str, &str)> = cambios
@@ -89,6 +92,35 @@ mod pruebas {
         let sin_leer = [ojo("Firewall", no_se())];
         assert_eq!(aviso(&bien, &sin_leer), None);
         assert_eq!(aviso(&sin_leer, &[ojo("Firewall", Estado::Mal)]), None);
+    }
+
+    #[test]
+    fn una_lectura_fallida_en_el_medio_no_tapa_que_empeoro() {
+        let carpeta = tempfile::tempdir().unwrap();
+        let mut base = crate::Base::abrir(&carpeta.path().join("historial.db")).unwrap();
+        let revision = |estado| {
+            [argos_nucleo::control::Revision {
+                id: "firewall",
+                nombre: "Firewall",
+                estado,
+                explicacion: "Está apagado.".to_owned(),
+                detalle: Vec::new(),
+                hora_unix_ms: None,
+            }]
+        };
+        base.guardar(&revision(Estado::Bien)).unwrap();
+        base.guardar(&revision(no_se())).unwrap();
+
+        let ahora = [ojo("Firewall", Estado::Mal)];
+        let resultado = aviso(&base.ultimo_conocido().unwrap(), &ahora);
+        assert_eq!(
+            resultado.map(|a| a.titulo).as_deref(),
+            Some("Firewall: empeoró")
+        );
+
+        // Una vez guardado lo nuevo, no se vuelve a avisar lo mismo.
+        base.guardar(&revision(Estado::Mal)).unwrap();
+        assert_eq!(aviso(&base.ultimo_conocido().unwrap(), &ahora), None);
     }
 
     #[test]

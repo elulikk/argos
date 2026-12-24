@@ -13,7 +13,7 @@ use std::path::Path;
 
 use argos_nucleo::control::{Dato, Revision};
 use argos_nucleo::Estado;
-use rusqlite::{params, Connection, ErrorCode, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, ErrorCode, OptionalExtension, Params, TransactionBehavior};
 
 /// Marca del archivo, para no confundirlo con el SQLite de otro programa: «ARGS» en ASCII.
 const MARCA: i32 = 0x4152_4753;
@@ -205,13 +205,36 @@ impl Base {
         revision.map(|r| self.leer(r)).transpose()
     }
 
+    /// Cómo estaba cada ojo la última vez que se pudo leer, aunque haya sido en revisiones distintas. Para avisar
+    /// sin perderse nada: comparando solo con la anterior, «bien → no se pudo leer → mal» no parecería empeorar.
+    ///
+    /// Se pide **antes** de guardar la revisión nueva. Manda el orden en que se guardó, no el reloj. Un ojo que nunca
+    /// se pudo leer (o no desde las últimas [`MAXIMO`] revisiones) no aparece: de él no se puede afirmar nada.
+    pub fn ultimo_conocido(&self) -> Result<Vec<Guardado>, Falla> {
+        self.consultar(
+            "SELECT c.id, c.nombre, c.estado, c.motivo, c.explicacion, c.detalle, c.hora_unix_ms
+             FROM controles c
+             JOIN (SELECT id AS ojo, max(revision) AS ultima FROM controles
+                   WHERE estado <> 'desconocido' GROUP BY id)
+               ON c.id = ojo AND c.revision = ultima
+             ORDER BY c.revision DESC, c.orden",
+            [],
+        )
+    }
+
     /// Los controles de una revisión, en el orden original.
     fn leer(&self, revision: i64) -> Result<Vec<Guardado>, Falla> {
-        let mut consulta = self.conexion.prepare(
+        self.consultar(
             "SELECT id, nombre, estado, motivo, explicacion, detalle, hora_unix_ms
              FROM controles WHERE revision = ?1 ORDER BY orden",
-        )?;
-        let mut filas = consulta.query([revision])?;
+            [revision],
+        )
+    }
+
+    /// Lee controles guardados. La consulta pide las columnas en el orden de las de [`Base::leer`].
+    fn consultar(&self, sql: &str, datos: impl Params) -> Result<Vec<Guardado>, Falla> {
+        let mut consulta = self.conexion.prepare(sql)?;
+        let mut filas = consulta.query(datos)?;
         let mut guardados = Vec::new();
         while let Some(fila) = filas.next()? {
             let estado: String = fila.get(2)?;
@@ -451,6 +474,50 @@ mod pruebas {
         base.guardar(&[a_las("ayer", Some(100))]).unwrap();
         tocar(&ruta, "UPDATE controles SET estado = 'joya';");
         assert!(matches!(base.ultima_antes_de(200), Err(Falla::Daniada(_))));
+    }
+
+    /// Id y estado de cada ojo de [`Base::ultimo_conocido`], ordenados por id.
+    fn conocidos(base: &Base) -> Vec<(String, Estado)> {
+        let mut ojos: Vec<_> = base
+            .ultimo_conocido()
+            .unwrap()
+            .into_iter()
+            .map(|g| (g.id, g.estado))
+            .collect();
+        ojos.sort_by(|a, b| a.0.cmp(&b.0));
+        ojos
+    }
+
+    #[test]
+    fn el_ultimo_estado_conocido_sale_de_la_revision_que_corresponde_a_cada_ojo() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        assert!(base.ultimo_conocido().unwrap().is_empty());
+
+        base.guardar(&[r("firewall", Estado::Mal), r("uac", Estado::Bien)])
+            .unwrap();
+        base.guardar(&[r("firewall", Estado::Bien), r("tpm", no_se())])
+            .unwrap();
+        base.guardar(&[r("firewall", no_se()), r("tpm", no_se())])
+            .unwrap();
+
+        // El firewall es el de la segunda, UAC (que después no se revisó) el de la primera, y del TPM no se sabe nada.
+        assert_eq!(
+            conocidos(&base),
+            [
+                ("firewall".to_owned(), Estado::Bien),
+                ("uac".to_owned(), Estado::Bien)
+            ]
+        );
+    }
+
+    #[test]
+    fn si_el_ultimo_conocido_no_se_entiende_se_dice() {
+        let (_carpeta, ruta) = lugar();
+        let mut base = Base::abrir(&ruta).unwrap();
+        base.guardar(&[r("tpm", Estado::Bien)]).unwrap();
+        tocar(&ruta, "UPDATE controles SET estado = 'joya';");
+        assert!(matches!(base.ultimo_conocido(), Err(Falla::Daniada(_))));
     }
 
     #[test]
