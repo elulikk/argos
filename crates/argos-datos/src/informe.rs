@@ -4,6 +4,9 @@
 //! decir que está oculto y que no lo esté.
 
 use std::fmt::{self, Write as _};
+use std::fs::{self, File};
+use std::io::{self, Write as _};
+use std::path::{Path, PathBuf};
 
 use argos_nucleo::Estado;
 
@@ -122,6 +125,58 @@ pub fn armar(
         }
     }
     Ok(informe)
+}
+
+/// Cómo se llama el archivo del informe.
+const ARCHIVO: &str = "Informe de Argos";
+
+/// Cuántos informes con el mismo nombre se aceptan en una carpeta antes de pedir que se borre alguno.
+const MAXIMO_DE_COPIAS: u32 = 100;
+
+/// Guarda el informe en `carpeta`, que tiene que existir, y devuelve dónde quedó.
+///
+/// Nunca pisa un archivo: si «Informe de Argos.txt» ya está, usa «Informe de Argos (2).txt», y así. Si no se puede
+/// escribir entero, no queda un informe cortado.
+pub fn guardar(carpeta: &Path, informe: &str) -> io::Result<PathBuf> {
+    guardar_con(carpeta, |archivo| {
+        archivo.write_all(informe.as_bytes())?;
+        archivo.sync_all()
+    })
+}
+
+fn guardar_con(
+    carpeta: &Path,
+    escribir: impl FnOnce(&mut File) -> io::Result<()>,
+) -> io::Result<PathBuf> {
+    for copia in 1..=MAXIMO_DE_COPIAS {
+        let ruta = carpeta.join(match copia {
+            1 => format!("{ARCHIVO}.txt"),
+            _ => format!("{ARCHIVO} ({copia}).txt"),
+        });
+        // `create_new` falla si ya existe: entre mirar y crear no hay un hueco donde pisar el archivo de otro.
+        let mut archivo = match File::create_new(&ruta) {
+            Ok(archivo) => archivo,
+            // Una carpeta con ese nombre contesta «acceso denegado» en Windows, no «ya existe».
+            Err(_) if ruta.exists() => continue,
+            Err(e) => return Err(e),
+        };
+        if let Err(e) = escribir(&mut archivo) {
+            drop(archivo);
+            // El archivo lo acabamos de crear nosotros: se puede sacar.
+            return Err(match fs::remove_file(&ruta) {
+                Ok(()) => e,
+                Err(al_borrar) => io::Error::new(
+                    e.kind(),
+                    format!("{e}. Además quedó un informe incompleto que no se pudo borrar: {al_borrar}"),
+                ),
+            });
+        }
+        return Ok(ruta);
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "Ya hay demasiados informes guardados en esa carpeta. Borrá alguno y probá de nuevo.",
+    ))
 }
 
 fn conocido(nombre: Option<&str>) -> Option<&str> {
@@ -417,5 +472,54 @@ mod pruebas {
         );
         let texto = informe(&[control], Privacidad::MostrarTodo);
         assert!(!texto.lines().any(|l| l.starts_with("Antivirus")));
+    }
+
+    #[test]
+    fn guarda_el_informe_tal_cual() {
+        let carpeta = tempfile::tempdir().unwrap();
+        let ruta = guardar(carpeta.path(), "Revisión: hoy\n").unwrap();
+        assert_eq!(ruta, carpeta.path().join("Informe de Argos.txt"));
+        assert_eq!(fs::read_to_string(ruta).unwrap(), "Revisión: hoy\n");
+    }
+
+    #[test]
+    fn no_pisa_lo_que_ya_esta() {
+        let carpeta = tempfile::tempdir().unwrap();
+        let primero = guardar(carpeta.path(), "uno").unwrap();
+        fs::create_dir(carpeta.path().join("Informe de Argos (2).txt")).unwrap();
+        let tercero = guardar(carpeta.path(), "tres").unwrap();
+        assert_eq!(tercero, carpeta.path().join("Informe de Argos (3).txt"));
+        assert_eq!(fs::read_to_string(primero).unwrap(), "uno");
+    }
+
+    #[test]
+    fn si_no_se_puede_escribir_no_queda_un_informe_cortado() {
+        let carpeta = tempfile::tempdir().unwrap();
+        let error = guardar_con(carpeta.path(), |archivo| {
+            archivo.write_all(b"a medias")?;
+            Err(io::Error::from(io::ErrorKind::StorageFull))
+        })
+        .unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::StorageFull);
+        assert_eq!(fs::read_dir(carpeta.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn sin_la_carpeta_es_un_error_y_no_se_crea() {
+        let carpeta = tempfile::tempdir().unwrap();
+        let falta = carpeta.path().join("no está");
+        let error = guardar(&falta, "x").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::NotFound);
+        assert!(!falta.exists());
+    }
+
+    #[test]
+    fn con_demasiados_informes_se_dice() {
+        let carpeta = tempfile::tempdir().unwrap();
+        for _ in 0..MAXIMO_DE_COPIAS {
+            guardar(carpeta.path(), "x").unwrap();
+        }
+        let error = guardar(carpeta.path(), "x").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
     }
 }

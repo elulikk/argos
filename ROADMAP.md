@@ -143,6 +143,8 @@ Uno por vez, cada uno con su commit y sus pruebas.
   leer alguno, no se arma como oculto). Todavía no lo usa la ventana.
 - [x] Informe, nombres: preguntarle a Windows el nombre de usuario y los de la PC (el completo y el corto de red), para
   poder ocultarlos. Todavía no lo usa la ventana.
+- [x] Informe, archivo: guardar el texto en una carpeta sin pisar otro archivo y sin dejar uno cortado si falla. Todavía
+  no lo usa la ventana.
 - [ ] Exportar el informe desde la ventana: elegir si se ocultan los nombres y guardar el archivo. Toca los mismos
   archivos que el resumen general de la 0.6 (ver «Para el dueño»).
 
